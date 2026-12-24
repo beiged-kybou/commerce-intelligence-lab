@@ -1,0 +1,199 @@
+/* Every visual difference between themes lives in this file.
+   Components use the variables and never know which theme is active. */
+
+:root,
+[data-theme="minimalist"] {
+  color-scheme: light;
+
+  /* Page */
+  --paper: #fbfcfc;
+  --ink: #17211f;
+  --ink-soft: #5b6865;
+  --line: #dfe5e3;
+  --wash: #f0f4f3;
+  --accent: #1f6b5b;
+  --on-accent: #ffffff;
+
+  /* Charts: checked for colour-blind safety against --paper */
+  --series-1: #007a5e;
+  --series-2: #6a4ce2;
+
+  /* States, always shown together with a word */
+  --good: #1d7f38;
+  --warn: #a86500;
+  --bad: #c22f30;
+
+  /* Shape and movement */
+  --radius: 8px;
+  --edge: 1px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --speed: 260ms;
+
+  /* Type */
+  --font-text: "Anek Bangla Variable", system-ui, sans-serif;
+  --font-display: var(--font-text);
+  --display-weight: 380;
+
+  /* Pixel scene and weather */
+  --scene-display: none;
+  --weather: none;
+  --weather-color: transparent;
+  --scene-hill: #e4ebe9;
+  --scene-leaf: #7fa396;
+  --scene-trunk: #6b5b4d;
+  --scene-wall: #f3e7d3;
+  --scene-roof: #7a4a3a;
+  --scene-awning: #c2571a;
+  --scene-light: #f6cf6a;
+  --scene-dark: #2c3a37;
+  --scene-parcel: #c99a5f;
+  --scene-ground: #cfd9d6;
+  --scene-cap: transparent;
+}
+
+[data-theme="pixel"] {
+  --paper: #dfe8bd;
+  --ink: #1d2b16;
+  --ink-soft: #4a5a35;
+  --line: #a9ba7e;
+  --wash: #d0dca8;
+  --accent: #3c5f17;
+  --on-accent: #f3f7de;
+  --series-1: #4f7a1e;
+  --series-2: #5b52b8;
+  --good: #2f6212;
+  --warn: #7a4c00;
+  --bad: #9c2222;
+  --radius: 0;
+  --edge: 2px;
+  --ease: steps(5, end);
+  --speed: 220ms;
+  --font-display: "Pixelify Sans Variable", monospace;
+  --display-weight: 450;
+  --scene-display: block;
+  --scene-hill: #c3d197;
+  --scene-leaf: #6f8f3c;
+  --scene-trunk: #33481f;
+  --scene-wall: #c9d69d;
+  --scene-roof: #33481f;
+  --scene-awning: #4f7a1e;
+  --scene-light: #f3f7de;
+  --scene-dark: #1d2b16;
+  --scene-parcel: #8aa653;
+  --scene-ground: #1d2b16;
+}
+
+[data-theme="winter"] {
+  color-scheme: dark;
+  --paper: #14233a;
+  --ink: #e9f1f8;
+  --ink-soft: #a3b7ca;
+  --line: #2d425e;
+  --wash: #1b2e49;
+  --accent: #9ccdf2;
+  --on-accent: #14233a;
+  --series-1: #4a9be0;
+  --series-2: #d9822b;
+  --good: #6fcf8a;
+  --warn: #f2be5c;
+  --bad: #ff8f8a;
+  --radius: 6px;
+  --scene-display: block;
+  --weather: snow;
+  --weather-color: #dbe9f5;
+  --scene-hill: #1e3352;
+  --scene-leaf: #2f5d5a;
+  --scene-trunk: #0f1a2b;
+  --scene-wall: #46597a;
+  --scene-roof: #2a3a57;
+  --scene-awning: #b8434a;
+  --scene-light: #ffd27a;
+  --scene-dark: #0f1a2b;
+  --scene-parcel: #c08a52;
+  --scene-ground: #dbe9f5;
+  --scene-cap: #eef6fc;
+}
+
+[data-theme="spring"] {
+  --paper: #fdf4f7;
+  --ink: #3b1d2c;
+  --ink-soft: #80596b;
+  --line: #f0d9e1;
+  --wash: #f9e8ee;
+  --accent: #a82f66;
+  --on-accent: #ffffff;
+  --series-1: #c2447c;
+  --series-2: #2473b5;
+  --radius: 14px;
+  --speed: 340ms;
+  --scene-display: block;
+  --weather: petals;
+  --weather-color: #eda3bf;
+  --scene-hill: #f6dfe7;
+  --scene-leaf: #ec9dbb;
+  --scene-trunk: #7a4f57;
+  --scene-wall: #fff9ee;
+  --scene-roof: #8a5d78;
+  --scene-awning: #6fa87b;
+  --scene-light: #ffe39a;
+  --scene-dark: #5a3346;
+  --scene-parcel: #d2a06b;
+  --scene-ground: #a8cc9a;
+}
+
+[data-theme="summer"] {
+  --paper: #fffbe6;
+  --ink: #0f2b36;
+  --ink-soft: #4d6870;
+  --line: #ebe3bd;
+  --wash: #fbf3cd;
+  --accent: #00707c;
+  --on-accent: #ffffff;
+  --series-1: #0077a3;
+  --series-2: #d8571f;
+  --radius: 10px;
+  --scene-display: block;
+  --weather: motes;
+  --weather-color: #f3b431;
+  --scene-hill: #d8ecc5;
+  --scene-leaf: #4fa455;
+  --scene-trunk: #7b5636;
+  --scene-wall: #ffffff;
+  --scene-roof: #d8571f;
+  --scene-awning: #0077a3;
+  --scene-light: #9fdbe6;
+  --scene-dark: #0f2b36;
+  --scene-parcel: #d49a51;
+  --scene-ground: #e6c979;
+}
+
+[data-theme="autumn"] {
+  color-scheme: dark;
+  --paper: #2a1a20;
+  --ink: #f6e8dc;
+  --ink-soft: #c9ab9d;
+  --line: #4b323a;
+  --wash: #35222a;
+  --accent: #f0a548;
+  --on-accent: #2a1a20;
+  --series-1: #d9822b;
+  --series-2: #2f97c4;
+  --good: #8fcb7a;
+  --warn: #f6c667;
+  --bad: #ff8d7a;
+  --radius: 6px;
+  --speed: 320ms;
+  --scene-display: block;
+  --weather: leaves;
+  --weather-color: #c9622c;
+  --scene-hill: #3a252c;
+  --scene-leaf: #d2682c;
+  --scene-trunk: #150c0f;
+  --scene-wall: #6e4a45;
+  --scene-roof: #451f26;
+  --scene-awning: #c08a2e;
+  --scene-light: #ffcf74;
+  --scene-dark: #150c0f;
+  --scene-parcel: #b98453;
+  --scene-ground: #7a4527;
+}
