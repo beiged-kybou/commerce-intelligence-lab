@@ -1,0 +1,47 @@
+"""Commands for the terminal.
+
+``python -m intel_lab refresh online_retail_ii`` imports a dataset, runs every analysis and
+writes the result files. ``python -m intel_lab export`` only writes the files.
+"""
+
+import argparse
+
+from intel_lab.core.config import get_settings
+from intel_lab.core.logging import configure_logging
+from intel_lab.db.session import new_session
+from intel_lab.exports.files import export_all
+from intel_lab.jobs.kinds import standard_runs
+from intel_lab.jobs.queue import enqueue, run_next
+
+
+def refresh(dataset_key: str) -> None:
+    """Queue every standard run for a dataset and work through the queue."""
+    with new_session() as session, session.begin():
+        for kind, params in standard_runs():
+            enqueue(session, kind, dataset_key, params.model_dump(mode="json"))
+    while run_next():
+        pass
+
+
+def export() -> None:
+    """Write the result files."""
+    with new_session() as session:
+        for path in export_all(session):
+            print(f"Wrote {path}")
+
+
+def main() -> None:
+    """Read the command and carry it out."""
+    parser = argparse.ArgumentParser(prog="intel_lab", description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("refresh").add_argument("dataset")
+    commands.add_parser("export")
+    arguments = parser.parse_args()
+    configure_logging(get_settings().log_level)
+    if arguments.command == "refresh":
+        refresh(arguments.dataset)
+    export()
+
+
+if __name__ == "__main__":
+    main()
