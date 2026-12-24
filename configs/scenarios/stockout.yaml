@@ -1,4 +1,4 @@
-title: A fifth of the range out of stock for two weeks
-rationale: Assumes that buyers of missing products buy nothing else instead.
+title: Shortage
+rationale: Assumes two weeks without a fifth of the range, and that buyers of missing products buy nothing else instead.
 available_share: 0.80
 duration_days: 14
