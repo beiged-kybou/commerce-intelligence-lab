@@ -26,6 +26,8 @@ SEASON_DAYS = 7
 MINIMUM_PAST_DAYS = 8 * SEASON_DAYS
 MINIMUM_FOLDS = 2
 INTERVAL_COVERAGE = 0.8
+# How much smaller the error of a complex model must be. Smaller gains can be luck.
+MINIMUM_GAIN = 0.05
 HISTORY_SHOWN_DAYS = 120
 
 
@@ -113,12 +115,16 @@ def _score(
 
 
 def choose_model(scores: list[ModelScore], folds: int) -> str:
-    """Pick the smallest error, but only among models that also win most replays.
+    """Pick the smallest error among the models that win most replays against the benchmark.
 
-    A more complex model must earn its place, so the benchmark stays when none qualifies.
+    A complex model must earn its place: a simple one is kept unless the gain is clear.
     """
-    proven = [score for score in scores if score.folds_won > folds / 2]
-    return min(proven, key=lambda score: score.mae).name if proven else BENCHMARK.name
+    proven = sorted((s for s in scores if s.folds_won > folds / 2), key=lambda s: s.mae)
+    if not proven:
+        return BENCHMARK.name
+    best = proven[0]
+    simple = next((score for score in proven if score.is_baseline), best)
+    return best.name if best.mae <= simple.mae * (1 - MINIMUM_GAIN) else simple.name
 
 
 def forecast_series(series: pd.Series, params: ForecastParams) -> ForecastReport:

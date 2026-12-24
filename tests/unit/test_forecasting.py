@@ -19,10 +19,16 @@ from intel_lab.forecasting.service import (
 WEEK = np.array([10.0, 20, 30, 40, 50, 60, 0])
 
 
-def _score(name: str, mae: float, folds_won: int) -> ModelScore:
+def _score(name: str, mae: float, folds_won: int, is_baseline: bool = False) -> ModelScore:
     """Build a score where only error and wins matter."""
     return ModelScore(
-        name=name, is_baseline=False, mae=mae, rmse=0, wape=0, mase=0, folds_won=folds_won
+        name=name,
+        is_baseline=is_baseline,
+        mae=mae,
+        rmse=0,
+        wape=0,
+        mase=0,
+        folds_won=folds_won,
     )
 
 
@@ -58,6 +64,12 @@ def test_errors_match_a_hand_calculation() -> None:
 def test_complex_model_must_win_most_replays() -> None:
     assert choose_model([_score("Lucky", 1, 4), _score("Steady", 2, 5)], folds=8) == "Steady"
     assert choose_model([_score("Lucky", 1, 4)], folds=8) == BENCHMARK.name
+
+
+def test_complex_model_must_be_clearly_better_than_a_simple_one() -> None:
+    simple = _score("Average", 100, 6, is_baseline=True)
+    assert choose_model([simple, _score("Complex", 97, 7)], folds=8) == "Average"
+    assert choose_model([simple, _score("Complex", 94, 7)], folds=8) == "Complex"
 
 
 def test_interval_is_checked_on_unseen_folds() -> None:

@@ -24,10 +24,10 @@ function Verdict({ report }: { report: Forecast }) {
     <>
       <h1 className="headline">Forecasts miss {formatPercent(chosen.wape)} of {noun}.</h1>
       <p className="lead">
-        “{chosen.name}” did best when replaying the past.{" "}
+        “{chosen.name}” was chosen after replaying the past.{" "}
         {chosen.is_baseline
-          ? "It is one of the simple methods: the complex models did not earn their place."
-          : `The best simple method, “${simplest.name}”, misses by ${formatFinePercent(simplest.wape)} against ${formatFinePercent(chosen.wape)}, so the gain is small.`}
+          ? "It is a simple method, and no complex model did clearly better."
+          : `The best simple method, “${simplest.name}”, misses ${formatFinePercent(simplest.wape)}.`}
       </p>
     </>
   );
@@ -87,7 +87,7 @@ export function ForecastPage() {
       </p>
       <Section
         title="How the models compare"
-        intro={`Each model forecast ${report.params.horizon_days} days ahead, ${report.folds} times, from ${formatFullDay(report.first_test_day)} on. It saw only the days before each start. To be chosen, a model must beat “${report.benchmark}” in most of the replays.`}
+        intro={`Each model forecast ${report.params.horizon_days} days ahead, ${report.folds} times, from ${formatFullDay(report.first_test_day)} on. It saw only the days before each start. To be chosen, a model must beat “${report.benchmark}” in most of the replays. A complex model must also miss at least 5% less than the best simple one.`}
       >
         <Table
           caption="Model comparison"
