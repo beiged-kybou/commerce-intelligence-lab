@@ -1,0 +1,18 @@
+# Conditions that need a person. See them at http://127.0.0.1:9092/alerts
+groups:
+  - name: intel_lab
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        annotations:
+          summary: "{{ $labels.job }} has not answered for a minute."
+      - alert: RunFailed
+        expr: sum by (kind) (increase(intel_lab_runs_finished_total{status="failed"}[1h])) > 0
+        annotations:
+          summary: "A {{ $labels.kind }} run failed. GET /api/v1/runs gives the reason."
+      - alert: RunsWaiting
+        expr: max(intel_lab_runs{status="queued"}) > 20
+        for: 10m
+        annotations:
+          summary: "Runs arrive faster than the worker finishes them."
