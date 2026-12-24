@@ -1,7 +1,9 @@
-"""Builds the API.
+"""Builds the web application: the API and, once built, the dashboard.
 
 Run locally with: ``uvicorn intel_lab.main:app --port 8001``
 """
+
+from pathlib import Path
 
 from fastapi import FastAPI
 from prometheus_client import REGISTRY
@@ -12,6 +14,9 @@ from intel_lab.api.middleware import RequestContextMiddleware
 from intel_lab.core.config import get_settings
 from intel_lab.core.logging import configure_logging
 from intel_lab.observability.database_collector import DatabaseCollector
+
+# The built dashboard. Absent during backend tests and `npm run dev`.
+WEB_BUILD_DIRECTORY = Path("web/dist")
 
 
 def create_app() -> FastAPI:
@@ -28,3 +33,5 @@ def create_app() -> FastAPI:
 
 
 app = create_app()
+if WEB_BUILD_DIRECTORY.is_dir():
+    app.frontend("/", directory=str(WEB_BUILD_DIRECTORY), fallback="index.html")
