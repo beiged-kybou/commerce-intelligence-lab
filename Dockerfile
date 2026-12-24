@@ -22,6 +22,8 @@ COPY intel_lab/ intel_lab/
 COPY --from=web /web/dist web/dist
 
 # Run without administrator rights.
+# Several threads slow the small models here down, because they wait for each other.
+ENV OPENBLAS_NUM_THREADS=1
 RUN useradd --no-create-home app && mkdir -p data/raw && chown -R app data
 USER app
 EXPOSE 8000
