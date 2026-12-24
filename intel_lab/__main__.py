@@ -5,22 +5,26 @@ writes the result files. ``python -m intel_lab export`` only writes the files.
 """
 
 import argparse
+import time
 
 from intel_lab.core.config import get_settings
 from intel_lab.core.logging import configure_logging
 from intel_lab.db.session import new_session
 from intel_lab.exports.files import export_all
 from intel_lab.jobs.kinds import standard_runs
-from intel_lab.jobs.queue import enqueue, run_next
+from intel_lab.jobs.queue import count_unfinished, enqueue
+from intel_lab.worker import run_once
 
 
 def refresh(dataset_key: str) -> None:
-    """Queue every standard run for a dataset and work through the queue."""
+    """Queue every standard run for a dataset and wait for the last. A worker may help."""
     with new_session() as session, session.begin():
-        for kind, params in standard_runs():
-            enqueue(session, kind, dataset_key, params.model_dump(mode="json"))
-    while run_next():
-        pass
+        run_ids = [
+            enqueue(session, kind, dataset_key, params.model_dump(mode="json")).id
+            for kind, params in standard_runs()
+        ]
+    while count_unfinished(run_ids):
+        time.sleep(run_once())
 
 
 def export() -> None:

@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import func, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from intel_lab.core.errors import ConflictError, DomainError
 from intel_lab.db.base import utc_now
@@ -19,6 +19,7 @@ from intel_lab.observability.metrics import RUN_DURATION, RUNS_FINISHED
 
 QUEUE_LIMIT = 50
 ABANDONED_AFTER = timedelta(minutes=30)
+UNFINISHED = (RunStatus.QUEUED, RunStatus.RUNNING)
 
 logger = logging.getLogger(__name__)
 
@@ -49,14 +50,27 @@ def enqueue(session: Session, kind: str, dataset_key: str, params: dict[str, Any
 
 
 def _claim_next() -> Run | None:
-    """Mark the oldest waiting run as running. Two workers never get the same one."""
+    """Mark the next run as running. Two workers never get the same one.
+
+    A run waits for all earlier runs of its dataset, because analyses need the import before them.
+    """
+    earlier = aliased(Run)
+    must_wait = (
+        select(earlier.id)
+        .where(
+            earlier.dataset_key == Run.dataset_key,
+            earlier.position < Run.position,
+            earlier.status.in_(UNFINISHED),
+        )
+        .exists()
+    )
     with new_session() as session, session.begin():
         run = session.scalar(
             select(Run)
-            .where(Run.status == RunStatus.QUEUED)
-            .order_by(Run.created_at)
+            .where(Run.status == RunStatus.QUEUED, ~must_wait)
+            .order_by(Run.position)
             .limit(1)
-            .with_for_update(skip_locked=True)
+            .with_for_update(of=Run, skip_locked=True)
         )
         if run is not None:
             run.status = RunStatus.RUNNING
@@ -125,6 +139,13 @@ def fail_abandoned_runs() -> None:
         ).all()
     for kind in kinds:
         RUNS_FINISHED.labels(kind, RunStatus.FAILED).inc()
+
+
+def count_unfinished(run_ids: list[str]) -> int:
+    """Tell how many of these runs are still waiting or running."""
+    unfinished = select(func.count()).where(Run.id.in_(run_ids), Run.status.in_(UNFINISHED))
+    with new_session() as session:
+        return session.scalar(unfinished) or 0
 
 
 def prepare_run_counters() -> None:
