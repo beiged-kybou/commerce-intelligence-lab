@@ -1,0 +1,12 @@
+# Keep secrets, caches and local builds out of the image.
+.env
+.git
+.venv
+.vercel
+**/__pycache__
+**/node_modules
+web/dist
+data
+reports
+docs
+tests
