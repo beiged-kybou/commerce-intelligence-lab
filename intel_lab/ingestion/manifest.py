@@ -2,6 +2,7 @@
 
 import hashlib
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel
@@ -10,7 +11,21 @@ from intel_lab.core.config import get_settings
 from intel_lab.core.errors import NotFoundError
 
 
-class Manifest(BaseModel):
+class SourceFile(BaseModel):
+    """A file to download, or to place by hand when it has no address."""
+
+    file_name: str
+    download_url: str | None = None
+    # When given, a file with any other content is refused.
+    expected_sha256: str | None = None
+
+    @property
+    def file_path(self) -> Path:
+        """Where the untouched file is kept."""
+        return get_settings().data_root / self.file_name
+
+
+class Manifest(SourceFile):
     """One file in ``configs/datasets``."""
 
     key: str
@@ -18,17 +33,15 @@ class Manifest(BaseModel):
     source_uri: str
     license: str
     citation: str
-    download_url: str | None = None
-    file_name: str
-    expected_sha256: str | None = None
+    extra_files: list[SourceFile] = []
     adapter: str
     currency: str
     timezone: str
-
-    @property
-    def file_path(self) -> Path:
-        """Where the untouched source file is kept."""
-        return get_settings().data_root / self.file_name
+    region_kind: Literal["country", "state"] = "country"
+    # What a product stands for. Some sources only publish categories.
+    product_kind: Literal["product", "category"] = "product"
+    # Runs beyond the standard ones, for datasets with more than order lines.
+    extra_runs: list[str] = []
 
 
 def load_manifest(key: str) -> Manifest:
