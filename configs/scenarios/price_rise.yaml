@@ -1,0 +1,5 @@
+title: Five percent higher prices for four weeks
+rationale: Assumes that demand falls by three percent. How buyers really react is unknown.
+price_change: 0.05
+demand_multiplier: 0.97
+duration_days: 28

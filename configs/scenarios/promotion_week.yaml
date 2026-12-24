@@ -1,0 +1,5 @@
+title: Ten percent off for a week
+rationale: An assumption to explore, not a measured effect. This data records no promotions.
+price_change: -0.10
+demand_multiplier: 1.15
+duration_days: 7
