@@ -71,6 +71,23 @@ services:
     depends_on: [prometheus]
     restart: unless-stopped
 
+  # Optional: repeats the delivery figures in R. Run: docker compose run --rm r late_delivery.R olist
+  r:
+    image: rhub/r-minimal:4.4
+    profiles: [r]
+    working_dir: /lab
+    entrypoint: ["sh", "-c", "Rscript r/$$0 $$@"]
+    volumes: ["./r:/lab/r:ro", "./reports:/lab/reports"]
+
+  # Optional: keeps every forecast run for comparison. Run: docker compose up mlflow
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.19.0
+    profiles: [tracking]
+    command: mlflow server --host 0.0.0.0 --backend-store-uri sqlite:////data/mlflow.db
+    ports: ["127.0.0.1:5002:5000"]
+    volumes: ["mlflow-data:/data"]
+
 volumes:
+  mlflow-data:
   postgres-data:
   prometheus-data:

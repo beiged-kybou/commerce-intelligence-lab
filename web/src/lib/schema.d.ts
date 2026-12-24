@@ -124,6 +124,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/context/bangladesh-card-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Card Payments
+         * @description Return monthly card payments in Bangladesh.
+         */
+        get: operations["read_card_payments_api_v1_context_bangladesh_card_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/runs": {
         parameters: {
             query?: never;
@@ -204,6 +224,40 @@ export interface components {
             days: components["schemas"]["Anomaly"][];
         };
         /**
+         * CardMonth
+         * @description One month. Machines that also take in cash count apart from ordinary ATMs.
+         */
+        CardMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            atm: components["schemas"]["Volume"];
+            shops: components["schemas"]["Volume"];
+            online: components["schemas"]["Volume"];
+            cash_recyclers: components["schemas"]["Volume"];
+        };
+        /**
+         * CardPayments
+         * @description The whole series with its source.
+         */
+        CardPayments: {
+            source: components["schemas"]["Source"];
+            /**
+             * Published On
+             * Format: date
+             */
+            published_on: string;
+            /**
+             * Retrieved On
+             * Format: date
+             */
+            retrieved_on: string;
+            /** Months */
+            months: components["schemas"]["CardMonth"][];
+        };
+        /**
          * Cluster
          * @description The typical customer of one group, as medians.
          */
@@ -267,18 +321,6 @@ export interface components {
             cohorts: components["schemas"]["Cohort"][];
         };
         /**
-         * Country
-         * @description Sales to one country.
-         */
-        Country: {
-            /** Name */
-            name: string;
-            /** Orders */
-            orders: number;
-            /** Net Sales */
-            net_sales: number;
-        };
-        /**
          * DatasetInfo
          * @description Where the data came from and how good it is.
          */
@@ -315,6 +357,75 @@ export interface components {
              */
             imported_at: string;
             quality: components["schemas"]["QualityReport"];
+        };
+        /**
+         * DeliveryMonth
+         * @description Orders placed in one complete month.
+         */
+        DeliveryMonth: {
+            /**
+             * Month
+             * Format: date
+             */
+            month: string;
+            /** Orders */
+            orders: number;
+            /** Late Share */
+            late_share: number;
+            /** Median Days */
+            median_days: number;
+        };
+        /**
+         * DeliveryRegion
+         * @description Orders sent to one region.
+         */
+        DeliveryRegion: {
+            /** Name */
+            name: string;
+            /** Orders */
+            orders: number;
+            /** Late Share */
+            late_share: number;
+            /** Median Days */
+            median_days: number;
+        };
+        /**
+         * DeliveryReport
+         * @description Speed, lateness and reviews. Reviews show a link with lateness, not its effect.
+         */
+        DeliveryReport: {
+            totals: components["schemas"]["DeliveryTotals"];
+            /** Months */
+            months: components["schemas"]["DeliveryMonth"][];
+            /** Regions */
+            regions: components["schemas"]["DeliveryRegion"][];
+            /** Reviews */
+            reviews: components["schemas"]["ReviewByArrival"][];
+        };
+        /**
+         * DeliveryTotals
+         * @description All delivered orders. Handover is the time until the carrier has the parcel.
+         */
+        DeliveryTotals: {
+            /** Orders */
+            orders: number;
+            /** Late Share */
+            late_share: number;
+            /** Median Days */
+            median_days: number;
+            /** Slowest Tenth Days */
+            slowest_tenth_days: number;
+            /** Median Promised Days */
+            median_promised_days: number;
+            /** Median Handover Days */
+            median_handover_days: number;
+            /** Median Transport Days */
+            median_transport_days: number;
+        };
+        /** Envelope[CardPayments] */
+        Envelope_CardPayments_: {
+            data: components["schemas"]["CardPayments"];
+            meta?: components["schemas"]["Meta"];
         };
         /** Envelope[RunDetail] */
         Envelope_RunDetail_: {
@@ -429,10 +540,79 @@ export interface components {
              */
             output_label: "forecast_not_observed";
         };
+        /**
+         * FunnelTotals
+         * @description Every lead. Won leads agreed to sell, active ones then sold something.
+         */
+        FunnelTotals: {
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Active */
+            active: number;
+            /** Median Days To Win */
+            median_days_to_win: number;
+            /**
+             * First Contact
+             * Format: date
+             */
+            first_contact: string;
+            /**
+             * Last Contact
+             * Format: date
+             */
+            last_contact: string;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * LateFactor
+         * @description How the odds of being late change with one fact, all else equal (95% interval).
+         */
+        LateFactor: {
+            /** Name */
+            name: string;
+            /** Odds Ratio */
+            odds_ratio: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+        };
+        /**
+         * LeadSource
+         * @description One source of leads. ``low`` and ``high`` bound the true win rate (95% interval).
+         */
+        LeadSource: {
+            /** Name */
+            name: string;
+            /** Leads */
+            leads: number;
+            /** Won */
+            won: number;
+            /** Active */
+            active: number;
+            /** Sales */
+            sales: number;
+            /** Win Rate */
+            win_rate: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+        };
+        /**
+         * MarketingReport
+         * @description The funnel and its sources, best win rate first.
+         */
+        MarketingReport: {
+            totals: components["schemas"]["FunnelTotals"];
+            /** Sources */
+            sources: components["schemas"]["LeadSource"][];
         };
         /**
          * Meta
@@ -614,6 +794,32 @@ export interface components {
             lines_without_description: number;
         };
         /**
+         * Region
+         * @description Sales to one country or state.
+         */
+        Region: {
+            /** Name */
+            name: string;
+            /** Orders */
+            orders: number;
+            /** Net Sales */
+            net_sales: number;
+        };
+        /**
+         * ReviewByArrival
+         * @description Review scores from 1 to 5, by how the parcel kept its promise. Unhappy: 1 or 2.
+         */
+        ReviewByArrival: {
+            /** Arrival */
+            arrival: string;
+            /** Orders */
+            orders: number;
+            /** Average Score */
+            average_score: number;
+            /** Unhappy Share */
+            unhappy_share: number;
+        };
+        /**
          * RunDetail
          * @description The state of a run together with its result.
          */
@@ -689,8 +895,8 @@ export interface components {
             totals: components["schemas"]["Totals"];
             /** Months */
             months: components["schemas"]["Month"][];
-            /** Countries */
-            countries: components["schemas"]["Country"][];
+            /** Regions */
+            regions: components["schemas"]["Region"][];
         };
         /**
          * Scenario
@@ -795,11 +1001,22 @@ export interface components {
             dataset: components["schemas"]["DatasetInfo"];
             /** Citation */
             citation: string;
+            /** Region Kind */
+            region_kind: string;
+            /** Product Kind */
+            product_kind: string;
             sales?: components["schemas"]["SalesReport"] | null;
             segments?: components["schemas"]["SegmentReport"] | null;
             cohorts?: components["schemas"]["CohortReport"] | null;
             products?: components["schemas"]["ProductReport"] | null;
             anomalies?: components["schemas"]["AnomalyReport"] | null;
+            delivery?: components["schemas"]["DeliveryReport"] | null;
+            /**
+             * Late Factors
+             * @default []
+             */
+            late_factors: components["schemas"]["LateFactor"][];
+            marketing?: components["schemas"]["MarketingReport"] | null;
             /**
              * Forecasts
              * @default []
@@ -810,6 +1027,24 @@ export interface components {
              * @default []
              */
             scenarios: components["schemas"]["ScenarioReport"][];
+        };
+        /**
+         * Source
+         * @description Where the table comes from and how to read it.
+         */
+        Source: {
+            /** Title */
+            title: string;
+            /** Publisher */
+            publisher: string;
+            /** Source Uri */
+            source_uri: string;
+            /** Place In Source */
+            place_in_source: string;
+            /** File Name */
+            file_name: string;
+            /** Unit */
+            unit: string;
         };
         /**
          * Target
@@ -853,6 +1088,16 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * Volume
+         * @description How many payments and how much money, in million taka.
+         */
+        Volume: {
+            /** Number */
+            number: number;
+            /** Amount */
+            amount: number;
         };
     };
     responses: never;
@@ -1005,6 +1250,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_card_payments_api_v1_context_bangladesh_card_payments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_CardPayments_"];
                 };
             };
         };

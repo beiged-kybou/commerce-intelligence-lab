@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from prometheus_client import REGISTRY
 
-from intel_lab.api import datasets, health, runs
+from intel_lab.api import context, datasets, health, runs
 from intel_lab.api.errors import register_error_handlers
 from intel_lab.api.middleware import RequestContextMiddleware
 from intel_lab.core.config import get_settings
@@ -26,7 +26,7 @@ def create_app() -> FastAPI:
     app.add_middleware(RequestContextMiddleware)
     register_error_handlers(app)
     app.include_router(health.router)
-    for module in (datasets, runs):
+    for module in (datasets, context, runs):
         app.include_router(module.router, prefix="/api/v1")
     REGISTRY.register(DatabaseCollector())
     return app

@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     api_key: str = Field(min_length=16)
     data_root: Path = Path("data/raw")
     dataset_config_directory: Path = Path("configs/datasets")
+    # Where to log forecasts. Empty turns it off.
+    mlflow_tracking_uri: str = ""
     scenario_config_directory: Path = Path("configs/scenarios")
 
 

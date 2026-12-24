@@ -183,6 +183,28 @@
         }
       }
     },
+    "/api/v1/context/bangladesh-card-payments": {
+      "get": {
+        "tags": [
+          "context"
+        ],
+        "summary": "Read Card Payments",
+        "description": "Return monthly card payments in Bangladesh.",
+        "operationId": "read_card_payments_api_v1_context_bangladesh_card_payments_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_CardPayments_"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/runs": {
       "get": {
         "tags": [
@@ -382,6 +404,70 @@
         "title": "AnomalyReport",
         "description": "The most unusual days, strongest first."
       },
+      "CardMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "atm": {
+            "$ref": "#/components/schemas/Volume"
+          },
+          "shops": {
+            "$ref": "#/components/schemas/Volume"
+          },
+          "online": {
+            "$ref": "#/components/schemas/Volume"
+          },
+          "cash_recyclers": {
+            "$ref": "#/components/schemas/Volume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "atm",
+          "shops",
+          "online",
+          "cash_recyclers"
+        ],
+        "title": "CardMonth",
+        "description": "One month. Machines that also take in cash count apart from ordinary ATMs."
+      },
+      "CardPayments": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          },
+          "published_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Published On"
+          },
+          "retrieved_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Retrieved On"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/CardMonth"
+            },
+            "type": "array",
+            "title": "Months"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "published_on",
+          "retrieved_on",
+          "months"
+        ],
+        "title": "CardPayments",
+        "description": "The whole series with its source."
+      },
       "Cluster": {
         "properties": {
           "customers": {
@@ -518,30 +604,6 @@
         "title": "CohortReport",
         "description": "All cohorts, oldest first. Only complete months count."
       },
-      "Country": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "orders": {
-            "type": "integer",
-            "title": "Orders"
-          },
-          "net_sales": {
-            "type": "number",
-            "title": "Net Sales"
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "orders",
-          "net_sales"
-        ],
-        "title": "Country",
-        "description": "Sales to one country."
-      },
       "DatasetInfo": {
         "properties": {
           "key": {
@@ -612,6 +674,161 @@
         ],
         "title": "DatasetInfo",
         "description": "Where the data came from and how good it is."
+      },
+      "DeliveryMonth": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "late_share": {
+            "type": "number",
+            "title": "Late Share"
+          },
+          "median_days": {
+            "type": "number",
+            "title": "Median Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "orders",
+          "late_share",
+          "median_days"
+        ],
+        "title": "DeliveryMonth",
+        "description": "Orders placed in one complete month."
+      },
+      "DeliveryRegion": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "late_share": {
+            "type": "number",
+            "title": "Late Share"
+          },
+          "median_days": {
+            "type": "number",
+            "title": "Median Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "orders",
+          "late_share",
+          "median_days"
+        ],
+        "title": "DeliveryRegion",
+        "description": "Orders sent to one region."
+      },
+      "DeliveryReport": {
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/DeliveryTotals"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryMonth"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "regions": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryRegion"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "reviews": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewByArrival"
+            },
+            "type": "array",
+            "title": "Reviews"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totals",
+          "months",
+          "regions",
+          "reviews"
+        ],
+        "title": "DeliveryReport",
+        "description": "Speed, lateness and reviews. Reviews show a link with lateness, not its effect."
+      },
+      "DeliveryTotals": {
+        "properties": {
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "late_share": {
+            "type": "number",
+            "title": "Late Share"
+          },
+          "median_days": {
+            "type": "number",
+            "title": "Median Days"
+          },
+          "slowest_tenth_days": {
+            "type": "number",
+            "title": "Slowest Tenth Days"
+          },
+          "median_promised_days": {
+            "type": "number",
+            "title": "Median Promised Days"
+          },
+          "median_handover_days": {
+            "type": "number",
+            "title": "Median Handover Days"
+          },
+          "median_transport_days": {
+            "type": "number",
+            "title": "Median Transport Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orders",
+          "late_share",
+          "median_days",
+          "slowest_tenth_days",
+          "median_promised_days",
+          "median_handover_days",
+          "median_transport_days"
+        ],
+        "title": "DeliveryTotals",
+        "description": "All delivered orders. Handover is the time until the carrier has the parcel."
+      },
+      "Envelope_CardPayments_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CardPayments"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[CardPayments]"
       },
       "Envelope_RunDetail_": {
         "properties": {
@@ -855,6 +1072,47 @@
         "title": "ForecastReport",
         "description": "The forecast and everything needed to judge it."
       },
+      "FunnelTotals": {
+        "properties": {
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "won": {
+            "type": "integer",
+            "title": "Won"
+          },
+          "active": {
+            "type": "integer",
+            "title": "Active"
+          },
+          "median_days_to_win": {
+            "type": "number",
+            "title": "Median Days To Win"
+          },
+          "first_contact": {
+            "type": "string",
+            "format": "date",
+            "title": "First Contact"
+          },
+          "last_contact": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Contact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "leads",
+          "won",
+          "active",
+          "median_days_to_win",
+          "first_contact",
+          "last_contact"
+        ],
+        "title": "FunnelTotals",
+        "description": "Every lead. Won leads agreed to sell, active ones then sold something."
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -867,6 +1125,105 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "LateFactor": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "odds_ratio": {
+            "type": "number",
+            "title": "Odds Ratio"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "odds_ratio",
+          "low",
+          "high"
+        ],
+        "title": "LateFactor",
+        "description": "How the odds of being late change with one fact, all else equal (95% interval)."
+      },
+      "LeadSource": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "leads": {
+            "type": "integer",
+            "title": "Leads"
+          },
+          "won": {
+            "type": "integer",
+            "title": "Won"
+          },
+          "active": {
+            "type": "integer",
+            "title": "Active"
+          },
+          "sales": {
+            "type": "number",
+            "title": "Sales"
+          },
+          "win_rate": {
+            "type": "number",
+            "title": "Win Rate"
+          },
+          "low": {
+            "type": "number",
+            "title": "Low"
+          },
+          "high": {
+            "type": "number",
+            "title": "High"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "leads",
+          "won",
+          "active",
+          "sales",
+          "win_rate",
+          "low",
+          "high"
+        ],
+        "title": "LeadSource",
+        "description": "One source of leads. ``low`` and ``high`` bound the true win rate (95% interval)."
+      },
+      "MarketingReport": {
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/FunnelTotals"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/LeadSource"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totals",
+          "sources"
+        ],
+        "title": "MarketingReport",
+        "description": "The funnel and its sources, best win rate first."
       },
       "Meta": {
         "properties": {
@@ -1237,6 +1594,59 @@
         "title": "QualityReport",
         "description": "Counts that let anyone reconcile the warehouse with the source file."
       },
+      "Region": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "net_sales": {
+            "type": "number",
+            "title": "Net Sales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "orders",
+          "net_sales"
+        ],
+        "title": "Region",
+        "description": "Sales to one country or state."
+      },
+      "ReviewByArrival": {
+        "properties": {
+          "arrival": {
+            "type": "string",
+            "title": "Arrival"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "average_score": {
+            "type": "number",
+            "title": "Average Score"
+          },
+          "unhappy_share": {
+            "type": "number",
+            "title": "Unhappy Share"
+          }
+        },
+        "type": "object",
+        "required": [
+          "arrival",
+          "orders",
+          "average_score",
+          "unhappy_share"
+        ],
+        "title": "ReviewByArrival",
+        "description": "Review scores from 1 to 5, by how the parcel kept its promise. Unhappy: 1 or 2."
+      },
       "RunDetail": {
         "properties": {
           "id": {
@@ -1441,19 +1851,19 @@
             "type": "array",
             "title": "Months"
           },
-          "countries": {
+          "regions": {
             "items": {
-              "$ref": "#/components/schemas/Country"
+              "$ref": "#/components/schemas/Region"
             },
             "type": "array",
-            "title": "Countries"
+            "title": "Regions"
           }
         },
         "type": "object",
         "required": [
           "totals",
           "months",
-          "countries"
+          "regions"
         ],
         "title": "SalesReport",
         "description": "What was sold, when and where."
@@ -1656,6 +2066,14 @@
             "type": "string",
             "title": "Citation"
           },
+          "region_kind": {
+            "type": "string",
+            "title": "Region Kind"
+          },
+          "product_kind": {
+            "type": "string",
+            "title": "Product Kind"
+          },
           "sales": {
             "anyOf": [
               {
@@ -1706,6 +2124,34 @@
               }
             ]
           },
+          "delivery": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeliveryReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "late_factors": {
+            "items": {
+              "$ref": "#/components/schemas/LateFactor"
+            },
+            "type": "array",
+            "title": "Late Factors",
+            "default": []
+          },
+          "marketing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketingReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "forecasts": {
             "items": {
               "$ref": "#/components/schemas/ForecastReport"
@@ -1726,10 +2172,51 @@
         "type": "object",
         "required": [
           "dataset",
-          "citation"
+          "citation",
+          "region_kind",
+          "product_kind"
         ],
         "title": "Snapshot",
         "description": "All results that belong to the current data. Missing ones have not run yet."
+      },
+      "Source": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "publisher": {
+            "type": "string",
+            "title": "Publisher"
+          },
+          "source_uri": {
+            "type": "string",
+            "title": "Source Uri"
+          },
+          "place_in_source": {
+            "type": "string",
+            "title": "Place In Source"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "publisher",
+          "source_uri",
+          "place_in_source",
+          "file_name",
+          "unit"
+        ],
+        "title": "Source",
+        "description": "Where the table comes from and how to read it."
       },
       "Target": {
         "type": "string",
@@ -1833,6 +2320,25 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "Volume": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "amount"
+        ],
+        "title": "Volume",
+        "description": "How many payments and how much money, in million taka."
       }
     },
     "securitySchemes": {

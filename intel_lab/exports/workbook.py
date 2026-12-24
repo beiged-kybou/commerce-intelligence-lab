@@ -38,7 +38,7 @@ def _tables(snapshot: Snapshot) -> dict[str, Sequence[BaseModel]]:
     if snapshot.sales:
         tables["Totals"] = [snapshot.sales.totals]
         tables["Months"] = snapshot.sales.months
-        tables["Countries"] = snapshot.sales.countries
+        tables["Regions"] = snapshot.sales.regions
     if snapshot.segments:
         tables["Customer segments"] = snapshot.segments.segments
     if snapshot.products:
@@ -46,6 +46,15 @@ def _tables(snapshot: Snapshot) -> dict[str, Sequence[BaseModel]]:
         tables["Growing products"] = snapshot.products.growing
         tables["Shrinking products"] = snapshot.products.shrinking
         tables["Bought together"] = snapshot.products.pairs
+    if snapshot.delivery:
+        tables["Delivery"] = [snapshot.delivery.totals]
+        tables["Delivery by month"] = snapshot.delivery.months
+        tables["Delivery by region"] = snapshot.delivery.regions
+        tables["Reviews by arrival"] = snapshot.delivery.reviews
+    if snapshot.late_factors:
+        tables["What goes with lateness"] = snapshot.late_factors
+    if snapshot.marketing:
+        tables["Lead sources"] = snapshot.marketing.sources
     for report in snapshot.forecasts:
         name = report.params.target.value.replace("_", " ")
         tables[f"Forecast {name}"] = report.forecast

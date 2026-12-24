@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from intel_lab.analysis.rfm import assign_segments, customer_table
+from intel_lab.exports.exchange import write_deliveries
 from intel_lab.exports.snapshot import build_snapshot
 from intel_lab.exports.workbook import build_workbook
 from intel_lab.models import Dataset
@@ -50,6 +51,8 @@ def export_all(session: Session) -> list[Path]:
     written = []
     datasets = session.scalars(select(Dataset).order_by(Dataset.key.desc())).all()
     for dataset in datasets:
+        # Before the snapshot, which stops when R worked on older figures than these.
+        write_deliveries(session, dataset, REPORT_DIRECTORY)
         snapshot = build_snapshot(session, dataset.key)
         file = DASHBOARD_DIRECTORY / dataset.key
         _write_json(file.with_suffix(".json"), snapshot.model_dump(mode="json"))
