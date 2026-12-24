@@ -1,4 +1,4 @@
-# Checks every push and pull request. Vercel publishes only what passes here.
+# Checks every push and pull request.
 name: CI
 
 on:
