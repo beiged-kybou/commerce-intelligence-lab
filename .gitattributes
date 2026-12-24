@@ -1,0 +1,2 @@
+# Keep line endings identical on Windows, Linux containers and CI.
+* text=auto eol=lf

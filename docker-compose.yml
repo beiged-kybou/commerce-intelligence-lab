@@ -1,0 +1,18 @@
+# Every port is reachable from this computer only (127.0.0.1).
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: intel_lab
+    ports: ["127.0.0.1:5441:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d intel_lab"]
+      interval: 3s
+      retries: 20
+
+volumes:
+  postgres-data:

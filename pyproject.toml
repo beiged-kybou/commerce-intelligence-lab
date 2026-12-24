@@ -1,0 +1,67 @@
+# Python project definition: dependencies and tool settings.
+
+[project]
+name = "commerce-intelligence-lab"
+version = "0.1.0"
+description = "Turns raw retail transactions into trusted figures, segments, forecasts and scenarios"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.14",
+    "fastapi>=0.115",
+    "openpyxl>=3.1",
+    "pandas>=2.2",
+    "prometheus-client>=0.21",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.6",
+    "python-calamine>=0.3",
+    "pyyaml>=6.0",
+    "scikit-learn>=1.6",
+    "scipy>=1.14",
+    "sqlalchemy>=2.0.36",
+    "statsmodels>=0.14",
+    "tzdata>=2024.2",
+    "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28",
+    "mypy>=1.13",
+    "pandas-stubs>=2.2",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "types-openpyxl>=3.1",
+    "types-pyyaml>=6.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# D = docstrings are mandatory; the rest catch bugs, import order and dead code.
+select = ["E", "F", "I", "B", "UP", "SIM", "D"]
+ignore = ["D203", "D213", "D107", "D105"]
+
+[tool.ruff.lint.per-file-ignores]
+# Test names already say what they check; conftest must set variables before imports.
+"tests/*" = ["D103"]
+"tests/conftest.py" = ["D103", "E402"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["pydantic.mypy"]
+check_untyped_defs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
