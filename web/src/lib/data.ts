@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useOutletContext, useSearchParams } from "react-router";
 
-import type { DatasetLink, Snapshot } from "./types";
+import type { CardPayments, DatasetLink, Snapshot } from "./types";
 
 const DATA_PATH = "/results";
 const DATASET_PARAM = "data";
@@ -36,6 +36,14 @@ export function useSnapshotFile(key: string | undefined) {
     queryKey: ["snapshot", key],
     queryFn: () => load<Snapshot>(`${key}.json`),
     enabled: key !== undefined,
+  });
+}
+
+/** Loads the national figures of Bangladesh Bank, which belong to no dataset. */
+export function useCardPayments() {
+  return useQuery({
+    queryKey: ["card-payments"],
+    queryFn: () => load<CardPayments>("bangladesh_card_payments.json"),
   });
 }
 

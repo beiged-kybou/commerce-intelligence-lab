@@ -5,6 +5,7 @@ import "@fontsource-variable/pixelify-sans";
 import "./theme/themes.css";
 import "./base.css";
 import "./components/components.css";
+import "./scene/scene.css";
 import "./theme/theme.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

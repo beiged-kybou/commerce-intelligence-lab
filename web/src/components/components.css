@@ -7,7 +7,7 @@
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 18px;
   padding: 10px max(20px, calc((100% - 1080px) / 2 + 20px));
   background: var(--paper);
   border-bottom: var(--edge) solid var(--line);
@@ -61,6 +61,10 @@
 
 .sliding > :is(:hover, [aria-current="page"], [aria-pressed="true"]) {
   color: var(--ink);
+}
+
+.tabs > * {
+  padding-inline: 9px;
 }
 
 .tabs::before {
@@ -364,6 +368,54 @@ tbody tr {
   margin-right: -90px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+/* A range with a point on it: positions are shares of the widest range */
+.range-row {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  align-items: center;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.range-row strong {
+  font-weight: 500;
+}
+
+.range {
+  position: relative;
+  height: 16px;
+  container-type: inline-size;
+}
+
+.range::before,
+.range::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+
+.range::before {
+  left: calc(var(--low) * 100%);
+  width: calc((var(--high) - var(--low)) * 100%);
+  height: 4px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--series-1) 40%, var(--paper));
+}
+
+.range::after {
+  left: calc(var(--value) * 100% - 6px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--paper);
+  border-radius: max(var(--radius), 0px);
+  background: var(--series-1);
+}
+
+.chart-note {
+  margin-top: 14px;
 }
 
 .band {

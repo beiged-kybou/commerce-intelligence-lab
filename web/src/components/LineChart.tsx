@@ -112,7 +112,7 @@ export function LineChart({ title, labels, series, band, formatValue, formatTick
             </g>
           ))}
           {spreadPositions(labels.length, plotWidth / PIXELS_PER_LABEL).map((index) => (
-            <text key={index} x={toX(index)} y={HEIGHT - 6} textAnchor={index ? "middle" : "start"}>
+            <text key={index} x={toX(index)} y={HEIGHT - 6} textAnchor={index === 0 ? "start" : index === labels.length - 1 ? "end" : "middle"}>
               {labels[index]}
             </text>
           ))}

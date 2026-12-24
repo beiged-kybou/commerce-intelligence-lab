@@ -4,35 +4,45 @@ import { Section } from "../components/Section";
 import { type Column, Table } from "../components/Table";
 import { useSnapshot } from "../lib/data";
 import { formatFinePercent, formatNumber, formatPercent, formatShort, moneyFormat, toSentenceCase } from "../lib/format";
-import type { Mover } from "../lib/types";
+import type { Mover, Product } from "../lib/types";
 
 export function ProductsPage() {
-  const { dataset, products } = useSnapshot();
+  const { dataset, product_kind: kind, sales, products } = useSnapshot();
   if (!products) return <p className="empty">The product analysis has not run yet.</p>;
   const money = moneyFormat(dataset.currency);
+  const kinds = kind === "category" ? "categories" : "products";
+  const heading = toSentenceCase(kind);
   const moverColumns: Column<Mover>[] = [
-    { header: "Product", cell: (row) => toSentenceCase(row.name) },
+    { header: heading, cell: (row) => toSentenceCase(row.name) },
     { header: "A year earlier", cell: (row) => money(row.earlier_sales), numeric: true, minor: true },
     { header: "Last 3 months", cell: (row) => money(row.recent_sales), numeric: true },
     { header: "Change", cell: (row) => money(row.change), numeric: true },
   ];
 
+  const hasReturns = (sales?.totals.returns ?? 0) !== 0;
+  const returned: Column<Product> = {
+    header: "Returned",
+    cell: (row) => formatFinePercent(row.return_rate),
+    numeric: true,
+  };
+
   return (
     <>
       <h1 className="headline">
-        A fifth of the products brings {formatPercent(products.top_fifth_share)} of sales.
+        A fifth of the {kinds} brings {formatPercent(products.top_fifth_share)} of sales.
       </h1>
-      <p className="lead">The range has {formatNumber(products.products)} products. These sell the most.</p>
+      <p className="lead">{kind === "category" && "This source names categories, not single products. "}
+        The range has {formatNumber(products.products)} {kinds}. These sell the most.</p>
       <Section title="Best sellers">
         <Table
           caption="Best sellers"
           rows={products.top}
           columns={[
-            { header: "Product", cell: (row) => toSentenceCase(row.name) },
+            { header: heading, cell: (row) => toSentenceCase(row.name) },
             { header: "Orders", cell: (row) => formatNumber(row.orders), numeric: true, minor: true },
             { header: "Net sales", cell: (row) => money(row.net_sales), numeric: true },
             { header: "Share", cell: (row) => formatFinePercent(row.sales_share), numeric: true, minor: true },
-            { header: "Returned", cell: (row) => formatFinePercent(row.return_rate), numeric: true },
+            ...(hasReturns ? [returned] : []),
           ]}
         />
       </Section>

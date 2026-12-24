@@ -1,7 +1,7 @@
 /** Turns raw values into text for people. */
 
 const LOCALE = "en-GB";
-const CURRENCY_SIGNS: Record<string, string> = { GBP: "£", BDT: "৳" };
+const CURRENCY_SIGNS: Record<string, string> = { GBP: "£", BDT: "৳", BRL: "R$" };
 
 const wholeNumber = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const shortNumber = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
@@ -17,8 +17,9 @@ const monthYear = new Intl.DateTimeFormat(LOCALE, { month: "short", year: "numer
 export const formatNumber = (value: number): string => wholeNumber.format(value);
 /** 2.345 -> "2.3" */
 export const formatShort = (value: number): string => shortNumber.format(value);
-/** 12900 -> "12.9K". Capitals, because browsers disagree on the case of the unit. */
-export const formatCompact = (value: number): string => compactNumber.format(value).toUpperCase();
+/** 12900 -> "12.9K", 24200000000 -> "24.2bn". Fixed case, because browsers disagree on it. */
+export const formatCompact = (value: number): string =>
+  compactNumber.format(value).toUpperCase().replace("BN", "bn");
 /** 0.42 -> "42%" */
 export const formatPercent = (value: number): string => percent.format(value);
 /** 0.3352 -> "33.5%" */

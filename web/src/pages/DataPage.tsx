@@ -12,6 +12,7 @@ const EXCLUSION_REASONS: Record<string, string> = {
   stock_correction: "Stock corrections without a sale",
   no_price: "No price",
   invalid_return: "Return with a positive quantity",
+  outside_full_period: "Outside the days that the source covers fully",
   order_not_a_sale: "Draft, cancelled or returned order",
 };
 

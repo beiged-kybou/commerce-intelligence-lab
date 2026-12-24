@@ -59,7 +59,7 @@ function UnusualDays({ report, currency }: { report: NonNullable<Snapshot["anoma
 }
 
 export function OverviewPage() {
-  const { dataset, sales, anomalies } = useSnapshot();
+  const { dataset, region_kind: region, sales, anomalies } = useSnapshot();
   if (!sales) return <p className="empty">The sales analysis has not run yet.</p>;
   const { currency } = dataset;
   const months = sales.months.filter((month) => month.is_complete);
@@ -87,10 +87,10 @@ export function OverviewPage() {
         formatValue={money}
         formatTick={formatCompact}
       />
-      {sales.countries.length > 0 && (
+      {sales.regions.length > 0 && (
         <BarList
-          title="Net sales by country"
-          bars={sales.countries.map(({ name, net_sales, orders }) => ({
+          title={`Net sales by ${region}`}
+          bars={sales.regions.map(({ name, net_sales, orders }) => ({
             name,
             value: net_sales,
             note: `${formatNumber(orders)} orders`,

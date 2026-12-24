@@ -1,0 +1,93 @@
+/* The road of a parcel: positions come from the page as a share of the way (--at). */
+
+.road {
+  margin: 44px 0 0;
+}
+
+.road-line {
+  height: 32px;
+  border-bottom: 4px solid var(--line);
+  container-type: inline-size;
+}
+
+.van {
+  display: var(--scene-display);
+  transform: translateX(calc(var(--at) * 100cqw - 100%));
+  animation: drive 1800ms var(--ease);
+}
+
+@keyframes drive {
+  from {
+    transform: translateX(0);
+  }
+}
+
+.road ol {
+  position: relative;
+  height: 4.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.road li {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  display: grid;
+  padding-top: 14px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.road li:last-child {
+  text-align: right;
+  transform: translateX(-100%);
+}
+
+/* The stop on the road */
+.road li::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--paper);
+  border-radius: var(--radius);
+  background: var(--series-1);
+}
+
+.road li:last-child::before {
+  left: auto;
+  right: 0;
+}
+
+.road strong {
+  font-weight: 550;
+  color: var(--ink);
+}
+
+/* Too narrow for labels side by side: the stops become a list. */
+@media (max-width: 720px) {
+  .road ol {
+    height: auto;
+    margin-top: 6px;
+  }
+
+  .road li,
+  .road li:last-child {
+    position: static;
+    display: flex;
+    gap: 10px;
+    padding-top: 6px;
+    text-align: left;
+    transform: none;
+  }
+
+  .road li::before {
+    display: none;
+  }
+
+  .road strong {
+    min-width: 5rem;
+  }
+}
