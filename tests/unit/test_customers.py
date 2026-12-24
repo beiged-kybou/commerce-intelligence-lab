@@ -29,6 +29,11 @@ def test_segments_separate_regulars_from_lost_customers() -> None:
     assert "Best customers" not in set(names[50:])
 
 
+def test_one_order_is_never_frequent() -> None:
+    customers = pd.DataFrame({"recency_days": [1, 2, 3, 4], "orders": [1, 1, 1, 1]})
+    assert not {"Best customers", "Steady buyers"} & set(assign_segments(customers))
+
+
 def test_clustering_finds_the_two_groups_every_time() -> None:
     report = find_clusters(_two_groups())
     assert report is not None and report.chosen == 2

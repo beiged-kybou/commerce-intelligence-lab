@@ -53,8 +53,13 @@ def score(values: pd.Series) -> pd.Series:
 
 def assign_segments(customers: pd.DataFrame) -> pd.Series:
     """Name the segment of each customer."""
+    frequency = score(customers["orders"])
     scores = pd.DataFrame(
-        {"recency": score(-customers["recency_days"]), "frequency": score(customers["orders"])}
+        {
+            "recency": score(-customers["recency_days"]),
+            # One order is never frequent, even where most customers order only once.
+            "frequency": frequency.where(customers["orders"] > 1, 1),
+        }
     )
     names = pd.Series(OTHER_SEGMENT, index=customers.index)
     for name, rule in reversed(SEGMENTS):
