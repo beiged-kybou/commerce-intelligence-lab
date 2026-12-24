@@ -18,7 +18,8 @@ from intel_lab.models import Dataset, Run, RunStatus
 from intel_lab.observability.metrics import RUN_DURATION, RUNS_FINISHED
 
 QUEUE_LIMIT = 50
-ABANDONED_AFTER = timedelta(minutes=30)
+# The longest run takes under three minutes. Until then, an abandoned run holds up its dataset.
+ABANDONED_AFTER = timedelta(minutes=10)
 UNFINISHED = (RunStatus.QUEUED, RunStatus.RUNNING)
 
 logger = logging.getLogger(__name__)
