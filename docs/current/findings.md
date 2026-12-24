@@ -30,7 +30,7 @@ The data has no stock levels, so it cannot say which.
 
 ### 4. Show matching sets together
 
-Buyers of one Poppy's Playhouse room take the other in 79% of cases, 42 times more often than
+When an order has the rarer of the two Poppy's Playhouse rooms, 79% also have the other: 42 times more often than
 chance. The same holds for candle and cup sets. Suggest the partner on the product page. This shows
 a habit, not proof that a suggestion sells more.
 
@@ -39,12 +39,12 @@ a habit, not proof that a suggestion sells more.
 | 28 days ahead, 8 replays | Sales missed | Orders missed |
 | --- | --- | --- |
 | Same as last week | 39.5% | 25.5% |
-| Average of the last four weeks, by weekday | 33.5% | **23.0%** |
-| Exponential smoothing | 33.6% | 23.1% |
-| Seasonal ARIMA | **33.1%** | 24.0% |
+| **Average of the last four weeks, by weekday** | 33.5% | 23.0% |
+| Exponential smoothing | 33.5% | 23.1% |
+| Seasonal ARIMA | 32.5% | 24.0% |
 
-For orders the simple average wins. For sales ARIMA is ahead by 0.4 points, which is too little to
-matter. Expect a typical day to be off by a quarter to a third, and plan staff with the range, not
+Use the simple average for both. ARIMA is one point ahead for sales, but that lead is not reliable:
+the same test on another computer gave 33.5%. Expect a typical day to be off by a quarter to a third, and plan staff with the range, not
 the line.
 
 ## What to keep in mind

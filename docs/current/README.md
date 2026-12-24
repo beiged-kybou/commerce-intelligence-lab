@@ -77,7 +77,9 @@ Exact copies may include a few real repeats. The source has no line number to te
 **Forecast.** Five models: last value, same as last season, average of the last four seasons,
 exponential smoothing and seasonal ARIMA. A season is a week. Each forecasts 28 days, eight times,
 seeing only earlier days. The model with the smallest
-error is chosen, but only if it beats "same as last season" in most replays. The range comes from the errors in the replays. It should hold 80% of days and
+error is chosen, with two conditions. It must beat "same as last season" in most replays, and a
+complex model must miss at least 5% less than the best simple one. The second rule was added after
+seeing the first results, because ARIMA's small lead changed from computer to computer. The range comes from the errors in the replays. It should hold 80% of days and
 held 79%. *Do not use it for* single products, other horizons or holidays.
 
 **Customer groups.** Scores from 1 to 5 for how recently and how often a customer ordered, then
@@ -98,6 +100,7 @@ when it differs at least five times more than usual.
 | One kind of run for everything | A new analysis needs no new table or address |
 | The queue is a PostgreSQL table | One service less to run |
 | The large tables have no foreign keys | Loading is much faster. A test looks for orphans instead |
+| Results are published from the Docker image | ARIMA and smoothing differ slightly between Windows and Linux. Everything else is identical |
 | Result files are committed | Every published figure has a version |
 
 ## Work on it
@@ -149,7 +152,8 @@ For Power BI or another tool, connect it to PostgreSQL and use `reporting.daily_
 
 ## Known limits
 
-- The longest step is the import: about 95 seconds for a million lines.
+- A full refresh takes about two and a half minutes, half of it for the import.
+- If a worker is stopped in the middle of a run, its dataset waits up to ten minutes.
 - The CommerceFlow demo covers 91 days. Forecasts need 112, so it has none.
 - Not built, though the plan mentions them: the Olist and Bangladesh Bank datasets, delivery and
   marketing analysis, an R version, MLflow and a Power BI file.

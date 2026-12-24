@@ -11,7 +11,7 @@ data cannot tell.
 - **Every line is accounted for.** Each excluded line has one reason, and the totals are checked
   against the source.
 - **Forecasts must earn their place.** Five models replay the past. A complex one is used only if
-  it beats the simple ones.
+  it is clearly better than the simple ones.
 - **Assumptions stay visible.** Scenarios have sliders and are always marked as simulated.
 - **Results can be repeated.** Every run keeps its settings and the checksum of its data.
 
@@ -21,7 +21,7 @@ Built with Python, PostgreSQL, scikit-learn, statsmodels, React and TypeScript.
 
 1. 24% of the customers bring 70% of the sales.
 2. 286 once regular customers have not ordered for about eleven months.
-3. A simple average forecasts almost as well as the best model.
+3. For forecasting, a simple average is about as good as the complex models.
 
 The reasoning, the advice and the caveats are in [findings](docs/current/findings.md).
 
