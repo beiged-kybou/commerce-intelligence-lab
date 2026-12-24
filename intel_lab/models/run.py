@@ -5,7 +5,7 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import String
+from sqlalchemy import BigInteger, Identity, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from intel_lab.db.base import Base, utc_now
@@ -31,6 +31,8 @@ class Run(Base):
     __tablename__ = "runs"
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=new_run_id)
+    # Place in the queue. Times are no use here: two runs can be added in the same instant.
+    position: Mapped[int] = mapped_column(BigInteger, Identity())
     kind: Mapped[str]
     dataset_key: Mapped[str] = mapped_column(index=True)
     params: Mapped[dict[str, Any]]

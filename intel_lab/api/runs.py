@@ -52,7 +52,7 @@ def list_runs(
     session: SessionDep, limit: Annotated[int, Query(ge=1, le=100)] = 25
 ) -> dict[str, Any]:
     """List the newest runs."""
-    return wrap(session.scalars(select(Run).order_by(Run.created_at.desc()).limit(limit)).all())
+    return wrap(session.scalars(select(Run).order_by(Run.position.desc()).limit(limit)).all())
 
 
 @router.get("/{run_id}", response_model=Envelope[RunDetail])
