@@ -12,8 +12,8 @@ from intel_lab.exports.snapshot import build_snapshot
 from intel_lab.exports.workbook import build_workbook
 from intel_lab.models import Dataset
 
-DASHBOARD_DIRECTORY = Path("web/public/data")
-# Not committed: these files describe single customers, though only by number.
+DASHBOARD_DIRECTORY = Path("web/public/results")
+# Not committed: this folder describes single customers, though only by number.
 REPORT_DIRECTORY = Path("reports/generated")
 DECIMALS = 4
 
@@ -35,13 +35,12 @@ def _write_json(path: Path, content: Any) -> None:
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
-def _write_reports(session: Session, dataset: Dataset, workbook: bytes) -> None:
-    """Write the Excel workbook and the list of customers with their segments."""
+def _write_customers(session: Session, dataset: Dataset) -> None:
+    """Write the list of customers with their segments."""
     customers = customer_table(session, dataset)
     customers["segment"] = assign_segments(customers)
     customers["analysis_cutoff_date"] = dataset.last_order_date
     customers.to_csv(REPORT_DIRECTORY / f"{dataset.key}_customers.csv", index=False)
-    (REPORT_DIRECTORY / f"{dataset.key}.xlsx").write_bytes(workbook)
 
 
 def export_all(session: Session) -> list[Path]:
@@ -52,9 +51,11 @@ def export_all(session: Session) -> list[Path]:
     datasets = session.scalars(select(Dataset).order_by(Dataset.key.desc())).all()
     for dataset in datasets:
         snapshot = build_snapshot(session, dataset.key)
-        _write_reports(session, dataset, build_workbook(snapshot))
-        written.append(DASHBOARD_DIRECTORY / f"{dataset.key}.json")
-        _write_json(written[-1], snapshot.model_dump(mode="json"))
+        file = DASHBOARD_DIRECTORY / dataset.key
+        _write_json(file.with_suffix(".json"), snapshot.model_dump(mode="json"))
+        file.with_suffix(".xlsx").write_bytes(build_workbook(snapshot))
+        _write_customers(session, dataset)
+        written.append(file.with_suffix(".json"))
     index = [{"key": dataset.key, "title": dataset.title} for dataset in datasets]
     _write_json(DASHBOARD_DIRECTORY / "index.json", index)
     return written
