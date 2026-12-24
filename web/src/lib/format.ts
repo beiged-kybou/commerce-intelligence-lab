@@ -17,8 +17,8 @@ const monthYear = new Intl.DateTimeFormat(LOCALE, { month: "short", year: "numer
 export const formatNumber = (value: number): string => wholeNumber.format(value);
 /** 2.345 -> "2.3" */
 export const formatShort = (value: number): string => shortNumber.format(value);
-/** 12900 -> "12.9K" */
-export const formatCompact = (value: number): string => compactNumber.format(value);
+/** 12900 -> "12.9K". Capitals, because browsers disagree on the case of the unit. */
+export const formatCompact = (value: number): string => compactNumber.format(value).toUpperCase();
 /** 0.42 -> "42%" */
 export const formatPercent = (value: number): string => percent.format(value);
 /** 0.3352 -> "33.5%" */
