@@ -1,0 +1,10 @@
+# Invented orders, exported from the CommerceFlow demo workspace.
+key: commerceflow_demo
+title: CommerceFlow demo
+source_uri: https://github.com/beiged-kybou/commerceflow
+license: Generated demo data
+citation: Invented orders from the CommerceFlow seed command. They describe no real shop.
+file_name: commerceflow_order_lines.csv
+adapter: commerceflow
+currency: BDT
+timezone: Asia/Dhaka

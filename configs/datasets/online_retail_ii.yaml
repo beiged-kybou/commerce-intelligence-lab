@@ -1,0 +1,13 @@
+# Real orders of a British online gift shop, December 2009 to December 2011.
+key: online_retail_ii
+title: Online Retail II
+source_uri: https://archive.ics.uci.edu/dataset/502/online+retail+ii
+license: CC BY 4.0
+citation: Chen, D. (2012). Online Retail II [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5CG6D
+download_url: https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip
+file_name: online_retail_ii.zip
+# The download is refused if its content ever differs from the file these rules were written for.
+expected_sha256: 572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb
+adapter: online_retail
+currency: GBP
+timezone: Europe/London
