@@ -1,0 +1,1846 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Commerce Intelligence Lab API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Live",
+        "description": "Confirm that the process answers.",
+        "operationId": "live_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Live Health Live Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Ready",
+        "description": "Confirm that the database answers too.",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Ready Health Ready Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Metrics",
+        "description": "Return all metrics in the Prometheus text format.",
+        "operationId": "metrics_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "List Datasets",
+        "description": "List the imported datasets.",
+        "operationId": "list_datasets_api_v1_datasets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_DatasetInfo__"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{key}/snapshot": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Read Snapshot",
+        "description": "Return the latest results of a dataset.",
+        "operationId": "read_snapshot_api_v1_datasets__key__snapshot_get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Snapshot_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/datasets/{key}/report.xlsx": {
+      "get": {
+        "tags": [
+          "datasets"
+        ],
+        "summary": "Download Report",
+        "description": "Download the latest results as an Excel workbook.",
+        "operationId": "download_report_api_v1_datasets__key__report_xlsx_get",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "List Runs",
+        "description": "List the newest runs.",
+        "operationId": "list_runs_api_v1_runs_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_list_RunSummary__"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Start Run",
+        "description": "Put a run in the queue. The worker picks it up within a second or two.",
+        "operationId": "start_run_api_v1_runs_post",
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewRun"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_RunSummary_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/runs/{run_id}": {
+      "get": {
+        "tags": [
+          "runs"
+        ],
+        "summary": "Read Run",
+        "description": "Return one run with its result.",
+        "operationId": "read_run_api_v1_runs__run_id__get",
+        "parameters": [
+          {
+            "name": "run_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Run Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_RunDetail_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Anomaly": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "gross_sales": {
+            "type": "number",
+            "title": "Gross Sales"
+          },
+          "usual_sales": {
+            "type": "number",
+            "title": "Usual Sales"
+          },
+          "times_usual_gap": {
+            "type": "number",
+            "title": "Times Usual Gap"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "gross_sales",
+          "usual_sales",
+          "times_usual_gap"
+        ],
+        "title": "Anomaly",
+        "description": "A day whose sales were far from what its weekday usually brings."
+      },
+      "AnomalyReport": {
+        "properties": {
+          "compared_weeks": {
+            "type": "integer",
+            "title": "Compared Weeks"
+          },
+          "threshold": {
+            "type": "number",
+            "title": "Threshold"
+          },
+          "flagged_days": {
+            "type": "integer",
+            "title": "Flagged Days"
+          },
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/Anomaly"
+            },
+            "type": "array",
+            "title": "Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "compared_weeks",
+          "threshold",
+          "flagged_days",
+          "days"
+        ],
+        "title": "AnomalyReport",
+        "description": "The most unusual days, strongest first."
+      },
+      "Cluster": {
+        "properties": {
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "recency_days": {
+            "type": "number",
+            "title": "Recency Days"
+          },
+          "orders": {
+            "type": "number",
+            "title": "Orders"
+          },
+          "spend": {
+            "type": "number",
+            "title": "Spend"
+          }
+        },
+        "type": "object",
+        "required": [
+          "customers",
+          "recency_days",
+          "orders",
+          "spend"
+        ],
+        "title": "Cluster",
+        "description": "The typical customer of one group, as medians."
+      },
+      "ClusterCount": {
+        "properties": {
+          "clusters": {
+            "type": "integer",
+            "title": "Clusters"
+          },
+          "silhouette": {
+            "type": "number",
+            "title": "Silhouette"
+          },
+          "stability": {
+            "type": "number",
+            "title": "Stability"
+          }
+        },
+        "type": "object",
+        "required": [
+          "clusters",
+          "silhouette",
+          "stability"
+        ],
+        "title": "ClusterCount",
+        "description": "How well the customers fall into this many groups."
+      },
+      "ClusterReport": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/ClusterCount"
+            },
+            "type": "array",
+            "title": "Candidates"
+          },
+          "chosen": {
+            "type": "integer",
+            "title": "Chosen"
+          },
+          "clusters": {
+            "items": {
+              "$ref": "#/components/schemas/Cluster"
+            },
+            "type": "array",
+            "title": "Clusters"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidates",
+          "chosen",
+          "clusters"
+        ],
+        "title": "ClusterReport",
+        "description": "The group counts tried and the profile of the best one."
+      },
+      "Cohort": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "retention": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Retention"
+          },
+          "sales_retention": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Sales Retention"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "customers",
+          "retention",
+          "sales_retention"
+        ],
+        "title": "Cohort",
+        "description": "Customers by first month. Position 0 of each list is that month itself."
+      },
+      "CohortReport": {
+        "properties": {
+          "cohorts": {
+            "items": {
+              "$ref": "#/components/schemas/Cohort"
+            },
+            "type": "array",
+            "title": "Cohorts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cohorts"
+        ],
+        "title": "CohortReport",
+        "description": "All cohorts, oldest first. Only complete months count."
+      },
+      "Country": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "net_sales": {
+            "type": "number",
+            "title": "Net Sales"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "orders",
+          "net_sales"
+        ],
+        "title": "Country",
+        "description": "Sales to one country."
+      },
+      "DatasetInfo": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "source_uri": {
+            "type": "string",
+            "title": "Source Uri"
+          },
+          "license": {
+            "type": "string",
+            "title": "License"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "file_name": {
+            "type": "string",
+            "title": "File Name"
+          },
+          "file_sha256": {
+            "type": "string",
+            "title": "File Sha256"
+          },
+          "first_order_date": {
+            "type": "string",
+            "format": "date",
+            "title": "First Order Date"
+          },
+          "last_order_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Last Order Date"
+          },
+          "imported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Imported At"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityReport"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "title",
+          "source_uri",
+          "license",
+          "currency",
+          "timezone",
+          "file_name",
+          "file_sha256",
+          "first_order_date",
+          "last_order_date",
+          "imported_at",
+          "quality"
+        ],
+        "title": "DatasetInfo",
+        "description": "Where the data came from and how good it is."
+      },
+      "Envelope_RunDetail_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RunDetail"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[RunDetail]"
+      },
+      "Envelope_RunSummary_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RunSummary"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[RunSummary]"
+      },
+      "Envelope_Snapshot_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[Snapshot]"
+      },
+      "Envelope_list_DatasetInfo__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetInfo"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[list[DatasetInfo]]"
+      },
+      "Envelope_list_RunSummary__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RunSummary"
+            },
+            "type": "array",
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Envelope[list[RunSummary]]"
+      },
+      "Exclusion": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "lines": {
+            "type": "integer",
+            "title": "Lines"
+          },
+          "amount": {
+            "type": "number",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "lines",
+          "amount"
+        ],
+        "title": "Exclusion",
+        "description": "Lines left out for one reason, and the money on them."
+      },
+      "ForecastParams": {
+        "properties": {
+          "target": {
+            "$ref": "#/components/schemas/Target",
+            "default": "gross_sales"
+          },
+          "horizon_days": {
+            "type": "integer",
+            "maximum": 56.0,
+            "minimum": 7.0,
+            "title": "Horizon Days",
+            "default": 28
+          },
+          "folds": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 2.0,
+            "title": "Folds",
+            "default": 8
+          }
+        },
+        "type": "object",
+        "title": "ForecastParams",
+        "description": "Settings of a forecast run. ``folds`` is how many past periods to replay."
+      },
+      "ForecastPoint": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "lower": {
+            "type": "number",
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "value",
+          "lower",
+          "upper"
+        ],
+        "title": "ForecastPoint",
+        "description": "A day ahead, with the range that should hold it four times out of five."
+      },
+      "ForecastReport": {
+        "properties": {
+          "params": {
+            "$ref": "#/components/schemas/ForecastParams"
+          },
+          "data_cutoff": {
+            "type": "string",
+            "format": "date",
+            "title": "Data Cutoff"
+          },
+          "folds": {
+            "type": "integer",
+            "title": "Folds"
+          },
+          "first_test_day": {
+            "type": "string",
+            "format": "date",
+            "title": "First Test Day"
+          },
+          "scores": {
+            "items": {
+              "$ref": "#/components/schemas/ModelScore"
+            },
+            "type": "array",
+            "title": "Scores"
+          },
+          "benchmark": {
+            "type": "string",
+            "title": "Benchmark"
+          },
+          "chosen_model": {
+            "type": "string",
+            "title": "Chosen Model"
+          },
+          "interval_target": {
+            "type": "number",
+            "title": "Interval Target"
+          },
+          "interval_measured": {
+            "type": "number",
+            "title": "Interval Measured"
+          },
+          "history": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "type": "array",
+            "title": "History"
+          },
+          "forecast": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "type": "array",
+            "title": "Forecast"
+          },
+          "output_label": {
+            "type": "string",
+            "const": "forecast_not_observed",
+            "title": "Output Label",
+            "default": "forecast_not_observed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "params",
+          "data_cutoff",
+          "folds",
+          "first_test_day",
+          "scores",
+          "benchmark",
+          "chosen_model",
+          "interval_target",
+          "interval_measured",
+          "history",
+          "forecast"
+        ],
+        "title": "ForecastReport",
+        "description": "The forecast and everything needed to judge it."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Meta": {
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "title": "Meta",
+        "description": "Details about the response itself."
+      },
+      "ModelScore": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "is_baseline": {
+            "type": "boolean",
+            "title": "Is Baseline"
+          },
+          "mae": {
+            "type": "number",
+            "title": "Mae"
+          },
+          "rmse": {
+            "type": "number",
+            "title": "Rmse"
+          },
+          "wape": {
+            "type": "number",
+            "title": "Wape"
+          },
+          "mase": {
+            "type": "number",
+            "title": "Mase"
+          },
+          "folds_won": {
+            "type": "integer",
+            "title": "Folds Won"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "is_baseline",
+          "mae",
+          "rmse",
+          "wape",
+          "mase",
+          "folds_won"
+        ],
+        "title": "ModelScore",
+        "description": "How one model did over all replays."
+      },
+      "Month": {
+        "properties": {
+          "month": {
+            "type": "string",
+            "format": "date",
+            "title": "Month"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "net_sales": {
+            "type": "number",
+            "title": "Net Sales"
+          },
+          "new_customer_sales": {
+            "type": "number",
+            "title": "New Customer Sales"
+          },
+          "returning_customer_sales": {
+            "type": "number",
+            "title": "Returning Customer Sales"
+          },
+          "is_complete": {
+            "type": "boolean",
+            "title": "Is Complete"
+          }
+        },
+        "type": "object",
+        "required": [
+          "month",
+          "orders",
+          "net_sales",
+          "new_customer_sales",
+          "returning_customer_sales",
+          "is_complete"
+        ],
+        "title": "Month",
+        "description": "One calendar month. Sales without a customer id are in neither customer group."
+      },
+      "Mover": {
+        "properties": {
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "earlier_sales": {
+            "type": "number",
+            "title": "Earlier Sales"
+          },
+          "recent_sales": {
+            "type": "number",
+            "title": "Recent Sales"
+          },
+          "change": {
+            "type": "number",
+            "title": "Change"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sku",
+          "name",
+          "earlier_sales",
+          "recent_sales",
+          "change"
+        ],
+        "title": "Mover",
+        "description": "A product whose sales changed, comparing the same months of two years."
+      },
+      "NewRun": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "dataset_key": {
+            "type": "string",
+            "title": "Dataset Key"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params",
+            "default": {}
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "dataset_key"
+        ],
+        "title": "NewRun",
+        "description": "What to run. ``params`` depends on the kind; leave it out for the defaults."
+      },
+      "Outcome": {
+        "properties": {
+          "expected": {
+            "type": "number",
+            "title": "Expected"
+          },
+          "lower": {
+            "type": "number",
+            "title": "Lower"
+          },
+          "upper": {
+            "type": "number",
+            "title": "Upper"
+          }
+        },
+        "type": "object",
+        "required": [
+          "expected",
+          "lower",
+          "upper"
+        ],
+        "title": "Outcome",
+        "description": "Simulated gross sales. The range holds eight of ten simulations."
+      },
+      "Pair": {
+        "properties": {
+          "first": {
+            "type": "string",
+            "title": "First"
+          },
+          "second": {
+            "type": "string",
+            "title": "Second"
+          },
+          "support": {
+            "type": "number",
+            "title": "Support"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence"
+          },
+          "lift": {
+            "type": "number",
+            "title": "Lift"
+          }
+        },
+        "type": "object",
+        "required": [
+          "first",
+          "second",
+          "support",
+          "confidence",
+          "lift"
+        ],
+        "title": "Pair",
+        "description": "Two products that are often in one order."
+      },
+      "Point": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "value"
+        ],
+        "title": "Point",
+        "description": "A day in the past."
+      },
+      "Product": {
+        "properties": {
+          "sku": {
+            "type": "string",
+            "title": "Sku"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "net_sales": {
+            "type": "number",
+            "title": "Net Sales"
+          },
+          "sales_share": {
+            "type": "number",
+            "title": "Sales Share"
+          },
+          "return_rate": {
+            "type": "number",
+            "title": "Return Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sku",
+          "name",
+          "orders",
+          "net_sales",
+          "sales_share",
+          "return_rate"
+        ],
+        "title": "Product",
+        "description": "A top product and its share of all net sales."
+      },
+      "ProductReport": {
+        "properties": {
+          "products": {
+            "type": "integer",
+            "title": "Products"
+          },
+          "top_fifth_share": {
+            "type": "number",
+            "title": "Top Fifth Share"
+          },
+          "top": {
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            },
+            "type": "array",
+            "title": "Top"
+          },
+          "growing": {
+            "items": {
+              "$ref": "#/components/schemas/Mover"
+            },
+            "type": "array",
+            "title": "Growing"
+          },
+          "shrinking": {
+            "items": {
+              "$ref": "#/components/schemas/Mover"
+            },
+            "type": "array",
+            "title": "Shrinking"
+          },
+          "pairs": {
+            "items": {
+              "$ref": "#/components/schemas/Pair"
+            },
+            "type": "array",
+            "title": "Pairs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "products",
+          "top_fifth_share",
+          "top",
+          "growing",
+          "shrinking",
+          "pairs"
+        ],
+        "title": "ProductReport",
+        "description": "The product findings."
+      },
+      "QualityReport": {
+        "properties": {
+          "source_lines": {
+            "type": "integer",
+            "title": "Source Lines"
+          },
+          "accepted_lines": {
+            "type": "integer",
+            "title": "Accepted Lines"
+          },
+          "return_lines": {
+            "type": "integer",
+            "title": "Return Lines"
+          },
+          "exclusions": {
+            "items": {
+              "$ref": "#/components/schemas/Exclusion"
+            },
+            "type": "array",
+            "title": "Exclusions"
+          },
+          "lines_without_customer": {
+            "type": "number",
+            "title": "Lines Without Customer"
+          },
+          "sales_without_customer": {
+            "type": "number",
+            "title": "Sales Without Customer"
+          },
+          "lines_without_description": {
+            "type": "number",
+            "title": "Lines Without Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_lines",
+          "accepted_lines",
+          "return_lines",
+          "exclusions",
+          "lines_without_customer",
+          "sales_without_customer",
+          "lines_without_description"
+        ],
+        "title": "QualityReport",
+        "description": "Counts that let anyone reconcile the warehouse with the source file."
+      },
+      "RunDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "dataset_key": {
+            "type": "string",
+            "title": "Dataset Key"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "data_sha256": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data Sha256"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "dataset_key",
+          "params",
+          "status",
+          "error",
+          "created_at",
+          "started_at",
+          "finished_at",
+          "data_sha256",
+          "result"
+        ],
+        "title": "RunDetail",
+        "description": "The state of a run together with its result."
+      },
+      "RunStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed"
+        ],
+        "title": "RunStatus",
+        "description": "Where a run stands."
+      },
+      "RunSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "dataset_key": {
+            "type": "string",
+            "title": "Dataset Key"
+          },
+          "params": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Params"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "dataset_key",
+          "params",
+          "status",
+          "error",
+          "created_at",
+          "started_at",
+          "finished_at"
+        ],
+        "title": "RunSummary",
+        "description": "The state of a run."
+      },
+      "SalesReport": {
+        "properties": {
+          "totals": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "months": {
+            "items": {
+              "$ref": "#/components/schemas/Month"
+            },
+            "type": "array",
+            "title": "Months"
+          },
+          "countries": {
+            "items": {
+              "$ref": "#/components/schemas/Country"
+            },
+            "type": "array",
+            "title": "Countries"
+          }
+        },
+        "type": "object",
+        "required": [
+          "totals",
+          "months",
+          "countries"
+        ],
+        "title": "SalesReport",
+        "description": "What was sold, when and where."
+      },
+      "Scenario": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Rationale"
+          },
+          "price_change": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": -0.9,
+            "title": "Price Change",
+            "default": 0
+          },
+          "demand_multiplier": {
+            "type": "number",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Demand Multiplier",
+            "default": 1
+          },
+          "available_share": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Available Share",
+            "default": 1
+          },
+          "duration_days": {
+            "type": "integer",
+            "maximum": 56.0,
+            "minimum": 1.0,
+            "title": "Duration Days",
+            "default": 7
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed",
+            "default": 42
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "rationale"
+        ],
+        "title": "Scenario",
+        "description": "The assumptions. They are inputs chosen by a person, not findings."
+      },
+      "ScenarioReport": {
+        "properties": {
+          "scenario": {
+            "$ref": "#/components/schemas/Scenario"
+          },
+          "base_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Base From"
+          },
+          "base_until": {
+            "type": "string",
+            "format": "date",
+            "title": "Base Until"
+          },
+          "base": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "simulated": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "change": {
+            "type": "number",
+            "title": "Change"
+          },
+          "break_even_demand": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Break Even Demand"
+          },
+          "output_label": {
+            "type": "string",
+            "const": "simulated_not_observed",
+            "title": "Output Label",
+            "default": "simulated_not_observed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario",
+          "base_from",
+          "base_until",
+          "base",
+          "simulated",
+          "change",
+          "break_even_demand"
+        ],
+        "title": "ScenarioReport",
+        "description": "A scenario next to business as usual."
+      },
+      "Segment": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "customer_share": {
+            "type": "number",
+            "title": "Customer Share"
+          },
+          "sales_share": {
+            "type": "number",
+            "title": "Sales Share"
+          },
+          "median_recency_days": {
+            "type": "number",
+            "title": "Median Recency Days"
+          },
+          "median_orders": {
+            "type": "number",
+            "title": "Median Orders"
+          },
+          "median_spend": {
+            "type": "number",
+            "title": "Median Spend"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "customers",
+          "customer_share",
+          "sales_share",
+          "median_recency_days",
+          "median_orders",
+          "median_spend"
+        ],
+        "title": "Segment",
+        "description": "One group of customers. Shares are of all known customers and their sales."
+      },
+      "SegmentReport": {
+        "properties": {
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/Segment"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
+          "clusters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClusterReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "customers",
+          "segments",
+          "clusters"
+        ],
+        "title": "SegmentReport",
+        "description": "The segments, and what clustering finds without being told the rules."
+      },
+      "Snapshot": {
+        "properties": {
+          "dataset": {
+            "$ref": "#/components/schemas/DatasetInfo"
+          },
+          "citation": {
+            "type": "string",
+            "title": "Citation"
+          },
+          "sales": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SalesReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "segments": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SegmentReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cohorts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CohortReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "products": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "anomalies": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnomalyReport"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "forecasts": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastReport"
+            },
+            "type": "array",
+            "title": "Forecasts",
+            "default": []
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioReport"
+            },
+            "type": "array",
+            "title": "Scenarios",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "dataset",
+          "citation"
+        ],
+        "title": "Snapshot",
+        "description": "All results that belong to the current data. Missing ones have not run yet."
+      },
+      "Target": {
+        "type": "string",
+        "enum": [
+          "gross_sales",
+          "orders"
+        ],
+        "title": "Target",
+        "description": "What can be forecast."
+      },
+      "Totals": {
+        "properties": {
+          "orders": {
+            "type": "integer",
+            "title": "Orders"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units"
+          },
+          "gross_sales": {
+            "type": "number",
+            "title": "Gross Sales"
+          },
+          "returns": {
+            "type": "number",
+            "title": "Returns"
+          },
+          "net_sales": {
+            "type": "number",
+            "title": "Net Sales"
+          },
+          "customers": {
+            "type": "integer",
+            "title": "Customers"
+          },
+          "repeat_rate": {
+            "type": "number",
+            "title": "Repeat Rate"
+          },
+          "average_order_value": {
+            "type": "number",
+            "title": "Average Order Value"
+          },
+          "return_rate": {
+            "type": "number",
+            "title": "Return Rate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orders",
+          "units",
+          "gross_sales",
+          "returns",
+          "net_sales",
+          "customers",
+          "repeat_rate",
+          "average_order_value",
+          "return_rate"
+        ],
+        "title": "Totals",
+        "description": "Figures for the whole dataset."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Api-Key"
+      }
+    }
+  }
+}
