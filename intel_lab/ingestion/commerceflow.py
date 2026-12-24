@@ -25,7 +25,7 @@ def read(path: Path) -> pd.DataFrame:
     table["ordered_at"] = pd.to_datetime(table["ordered_at"], utc=True, format="ISO8601")
     # Two channels may use the same order number.
     table["order_ref"] = table["source"] + ":" + table["external_order_id"]
-    table["country"] = None
+    table["region"] = None
     table["is_return"] = False
     table["excluded_because"] = first_reason(
         table, [("order_not_a_sale", ~table["status"].isin(SALE_STATUSES))]

@@ -14,7 +14,7 @@ def _lines(**changes: list[object]) -> pd.DataFrame:
         "customer_ref": [17850.0] * count,
         "sku": ["85123A"] * count,
         "description": ["HEART HOLDER"] * count,
-        "country": ["United Kingdom"] * count,
+        "region": ["United Kingdom"] * count,
         "quantity": [6] * count,
         "unit_price": [2.55] * count,
         "sheet": [SHEETS[0]] * count,

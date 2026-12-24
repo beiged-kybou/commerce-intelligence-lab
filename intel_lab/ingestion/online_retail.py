@@ -15,7 +15,7 @@ SOURCE_COLUMNS = {
     "Customer ID": "customer_ref",
     "StockCode": "sku",
     "Description": "description",
-    "Country": "country",
+    "Country": "region",
     "Quantity": "quantity",
     "Price": "unit_price",
 }

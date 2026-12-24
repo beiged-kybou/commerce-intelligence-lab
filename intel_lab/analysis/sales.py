@@ -47,17 +47,17 @@ GROUP BY month_start
 ORDER BY month_start
 """
 
-COUNTRIES = """
-SELECT country AS name,
+REGIONS = """
+SELECT region AS name,
        COUNT(DISTINCT order_ref) FILTER (WHERE NOT is_return) AS orders,
        SUM(net_amount)::float AS net_sales
 FROM reporting.order_lines
-WHERE dataset_key = :dataset_key AND country IS NOT NULL
-GROUP BY country
+WHERE dataset_key = :dataset_key AND region IS NOT NULL
+GROUP BY region
 ORDER BY net_sales DESC
 LIMIT :limit
 """
-COUNTRY_LIMIT = 8
+REGION_LIMIT = 8
 
 
 class Totals(BaseModel):
@@ -85,8 +85,8 @@ class Month(BaseModel):
     is_complete: bool
 
 
-class Country(BaseModel):
-    """Sales to one country."""
+class Region(BaseModel):
+    """Sales to one country or state."""
 
     name: str
     orders: int
@@ -98,7 +98,7 @@ class SalesReport(BaseModel):
 
     totals: Totals
     months: list[Month]
-    countries: list[Country]
+    regions: list[Region]
 
 
 def _ratio(part: float, whole: float) -> float:
@@ -120,9 +120,9 @@ def analyse_sales(session: Session, dataset: Dataset) -> SalesReport:
     """Build the sales report."""
     months = query(session, MONTHLY, dataset)
     months["is_complete"] = months["month"].isin(complete_months(dataset))
-    countries = query(session, COUNTRIES, dataset, limit=COUNTRY_LIMIT)
+    regions = query(session, REGIONS, dataset, limit=REGION_LIMIT)
     return SalesReport(
         totals=_totals(session, dataset),
         months=[Month.model_validate(row) for row in months.to_dict("records")],
-        countries=[Country.model_validate(row) for row in countries.to_dict("records")],
+        regions=[Region.model_validate(row) for row in regions.to_dict("records")],
     )

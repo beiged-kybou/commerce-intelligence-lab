@@ -18,11 +18,11 @@ FROM (
 ) AS days
 ON CONFLICT (day) DO NOTHING;
 
--- A customer's country is the one on their most recent line.
-INSERT INTO dim_customer (dataset_key, customer_ref, country, first_order_date)
+-- A customer's region is the one on their most recent line.
+INSERT INTO dim_customer (dataset_key, customer_ref, region, first_order_date)
 SELECT dataset_key,
        customer_ref,
-       (array_agg(country ORDER BY ordered_at DESC))[1],
+       (array_agg(region ORDER BY ordered_at DESC))[1],
        MIN(order_date) FILTER (WHERE NOT is_return)
 FROM staging_order_lines
 WHERE dataset_key = :dataset_key AND customer_ref IS NOT NULL AND excluded_because IS NULL
@@ -40,11 +40,11 @@ ANALYZE dim_customer;
 ANALYZE dim_product;
 
 INSERT INTO fact_order_lines (
-    dataset_key, line_number, order_ref, order_date, customer_key, product_key, country,
+    dataset_key, line_number, order_ref, order_date, customer_key, product_key, region,
     quantity, net_amount, is_return
 )
 SELECT s.dataset_key, s.line_number, s.order_ref, s.order_date, c.customer_key, p.product_key,
-       s.country, s.quantity, s.quantity * s.unit_price - s.discount, s.is_return
+       s.region, s.quantity, s.quantity * s.unit_price - s.discount, s.is_return
 FROM staging_order_lines s
 JOIN dim_product p ON p.dataset_key = s.dataset_key AND p.sku = s.sku
 LEFT JOIN dim_customer c ON c.dataset_key = s.dataset_key AND c.customer_ref = s.customer_ref

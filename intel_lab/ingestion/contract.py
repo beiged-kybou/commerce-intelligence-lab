@@ -11,7 +11,7 @@ CANONICAL_COLUMNS = (
     "customer_ref",
     "sku",
     "description",
-    "country",
+    "region",
     "quantity",
     "unit_price",
     "discount",

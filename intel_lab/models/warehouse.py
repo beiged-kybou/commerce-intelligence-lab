@@ -32,7 +32,7 @@ class StagingOrderLine(Base):
     customer_ref: Mapped[str | None]
     sku: Mapped[str]
     description: Mapped[str | None]
-    country: Mapped[str | None]
+    region: Mapped[str | None]
     quantity: Mapped[int]
     unit_price: Mapped[Amount]
     discount: Mapped[Amount]
@@ -62,7 +62,7 @@ class DimCustomer(Base):
     customer_key: Mapped[SurrogateKey]
     dataset_key: Mapped[DatasetKey]
     customer_ref: Mapped[str]
-    country: Mapped[str | None]
+    region: Mapped[str | None]
     first_order_date: Mapped[date | None]
 
 
@@ -90,7 +90,7 @@ class FactOrderLine(Base):
     order_date: Mapped[date]
     customer_key: Mapped[int | None] = mapped_column(BigInteger)
     product_key: Mapped[int] = mapped_column(BigInteger)
-    country: Mapped[str | None]
+    region: Mapped[str | None]
     quantity: Mapped[int]
     net_amount: Mapped[Amount]
     is_return: Mapped[bool]
