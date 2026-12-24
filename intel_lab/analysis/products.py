@@ -93,7 +93,8 @@ class ProductReport(BaseModel):
 def find_pairs(baskets: pd.DataFrame, names: dict[str, str], total_orders: int) -> list[Pair]:
     """Count products that meet in an order and keep the strongest pairs."""
     order_codes = pd.factorize(baskets["order_ref"])[0]
-    sku_codes, skus = pd.factorize(baskets["sku"])
+    # Sorted, so that a pair is always named in the same order.
+    sku_codes, skus = pd.factorize(baskets["sku"], sort=True)
     contains = csr_matrix((np.ones(len(baskets)), (order_codes, sku_codes)))
     together = (contains.T @ contains).toarray()
     alone = np.diag(together)
