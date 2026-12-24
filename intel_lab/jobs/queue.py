@@ -116,8 +116,19 @@ def run_next() -> bool:
 def fail_abandoned_runs() -> None:
     """Close runs whose worker stopped before finishing them."""
     with new_session() as session, session.begin():
-        session.execute(
+        kinds = session.scalars(
             update(Run)
             .where(Run.status == RunStatus.RUNNING, Run.started_at < utc_now() - ABANDONED_AFTER)
             .values(status=RunStatus.FAILED, error="The worker stopped.", finished_at=utc_now())
-        )
+            .returning(Run.kind)
+            .execution_options(synchronize_session=False)
+        ).all()
+    for kind in kinds:
+        RUNS_FINISHED.labels(kind, RunStatus.FAILED).inc()
+
+
+def prepare_run_counters() -> None:
+    """Start every counter at zero. Prometheus cannot see the first step of a new counter."""
+    for kind in KINDS:
+        for status in (RunStatus.SUCCEEDED, RunStatus.FAILED):
+            RUNS_FINISHED.labels(kind, status)

@@ -10,7 +10,7 @@ from prometheus_client import start_http_server
 
 from intel_lab.core.config import get_settings
 from intel_lab.core.logging import configure_logging
-from intel_lab.jobs.queue import fail_abandoned_runs, run_next
+from intel_lab.jobs.queue import fail_abandoned_runs, prepare_run_counters, run_next
 
 METRICS_PORT = 9100
 IDLE_SECONDS = 1.0
@@ -32,6 +32,7 @@ def run_once() -> float:
 def main() -> None:
     """Serve metrics and work until stopped."""
     configure_logging(get_settings().log_level)
+    prepare_run_counters()
     start_http_server(METRICS_PORT)
     logger.info("Worker started")
     while True:
