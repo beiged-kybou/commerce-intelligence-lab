@@ -28,9 +28,3 @@ class AuthenticationError(DomainError):
     """The caller did not prove who they are."""
 
     status_code = 401
-
-
-class PermissionDeniedError(DomainError):
-    """The caller is known but not allowed to do this."""
-
-    status_code = 403
