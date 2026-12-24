@@ -70,8 +70,13 @@ CANDIDATES = [
 
 
 def predict(candidate: Candidate, past: Values, season: int, horizon: int) -> Values:
-    """Run a model. Sales cannot be negative, so lower values become zero."""
+    """Run a model. Sales cannot be negative, so lower values become zero.
+
+    The models see values around 1. With large amounts their fitting stops early, at a slightly
+    different point on every kind of computer.
+    """
+    scale = past.mean() or 1.0
     with warnings.catch_warnings():
         # The backtest judges poor fits; warnings about them would only fill the logs.
         warnings.simplefilter("ignore")
-        return np.clip(candidate.forecast(past, season, horizon), 0, None)
+        return np.clip(candidate.forecast(past / scale, season, horizon), 0, None) * scale
