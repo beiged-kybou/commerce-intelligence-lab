@@ -40,3 +40,33 @@ jobs:
           uv run mypy intel_lab
       - name: Tests
         run: uv run pytest --cov=intel_lab --cov-report=term --cov-fail-under=85
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t intel_lab .
+      - name: Check the Prometheus settings
+        run: >
+          docker run --rm --entrypoint promtool
+          -v "$PWD/infra/monitoring/prometheus:/etc/prometheus:ro"
+          prom/prometheus:v2.54.1 check config /etc/prometheus/prometheus.yml
