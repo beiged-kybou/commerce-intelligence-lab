@@ -1,5 +1,9 @@
 # Findings
 
+Two real businesses, looked at separately: a British gift shop and a Brazilian marketplace.
+
+# Online Retail II
+
 For the owner of the shop behind *Online Retail II*, a British online gift shop with many wholesale
 buyers. Orders from 1 December 2009 to 9 December 2011.
 
@@ -60,3 +64,50 @@ the line.
   useful working rules, not natural divisions.
 - **Nothing here proves a cause.** The data has no price tests, promotions, costs or visits, so it
   says nothing about profit or advertising.
+
+# Olist
+
+For the operations and marketing teams of a Brazilian marketplace. Orders from 5 January 2017 to
+21 August 2018.
+
+**In short:** 97,222 orders brought in R$13.4M, but only 3% of the buyers came back. Most parcels
+are far earlier than promised. When one is late, the review collapses.
+
+## What to do
+
+### 1. Watch the hours before the carrier has the parcel
+
+7% of parcels arrive late. When sellers need more than three days to hand a parcel over, the odds of
+a late arrival are 2.3 times higher, with destination, season, freight and promise held equal. This
+is the part that sellers control. *Try it:* remind a random half of the sellers after two days and
+compare.
+
+### 2. Warn buyers before a parcel is late
+
+| Arrival | Gave 1 or 2 stars |
+| --- | --- |
+| On time | 10% |
+| 1 to 3 days late | 32% |
+| 4 to 7 days late | 68% |
+| More than a week late | 79% |
+
+### 3. Prepare for the two bad periods
+
+12% of the parcels ordered in November 2017 were late, and 19% in March 2018. Black Friday, 24
+November 2017, sold seven times as much as a usual Friday.
+
+### 4. Look again at email and social media
+
+3% of the leads from email and 6% from social media agreed to sell, against 12% from paid and
+organic search. The ranges do not overlap, so this is hardly luck. The costs are unknown, so this
+is a reason to look, not to cut.
+
+### 5. Help new sellers to their first sale
+
+Of 842 businesses that agreed to sell, 45% sold something before the data ends.
+
+## What to keep in mind
+
+- **Late and unhappy go together.** That is not proof that lateness alone lowers the score.
+- **Leads are sellers, not buyers.** 14% of them have no recorded source, and that group did best.
+- **The forecast misses 19% of sales** 28 days ahead, against 21% for "same as last week".

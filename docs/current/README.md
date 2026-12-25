@@ -1,7 +1,8 @@
 # The lab today
 
 This page describes the project as it is now. When something changes, change it here and add a line
-to [the history](../history/2026-12.md). Results are in [findings](findings.md).
+to [the history](../history/2026-12.md). Results are in [findings](findings.md), the reasons behind
+the design in [design](design.md).
 
 ## How it works
 
@@ -26,28 +27,41 @@ flowchart LR
 
 | Folder | Contents |
 | --- | --- |
-| `configs` | Datasets and scenarios |
+| `configs` | Datasets, scenarios and the source of the national figures |
 | `intel_lab/ingestion` | Download, adapters, quality report |
 | `intel_lab/warehouse` | Star schema and reading from it |
 | `intel_lab/analysis` | One file per question |
 | `intel_lab/forecasting` | Models, replays, accuracy |
 | `intel_lab/jobs`, `worker.py` | The queue of runs and the process that works through it |
-| `intel_lab/exports` | Results as JSON and Excel |
+| `intel_lab/exports` | Results as JSON and Excel, and the exchange of files with R |
+| `intel_lab/context` | Card payments in Bangladesh, apart from any dataset |
+| `r` | The delivery figures again, in R, with one more model |
+| `powerbi` | A Power BI project on the reporting views |
 | `intel_lab/api` | Addresses. Reading is open, starting a run needs `X-Api-Key` |
-| `web/src/pages`, `components`, `theme`, `scene` | Pages, shared parts, the six themes, the pixel grove |
+| `web/src/pages`, `components`, `theme`, `scene` | Pages, shared parts, the six themes, the pixel scenes |
 | `infra/monitoring` | Prometheus alerts and the Grafana dashboard |
 
 **To add an analysis,** write a function that returns a Pydantic model and list it in
-`jobs/kinds.py`. **To add a dataset,** add a YAML file and an adapter.
+`jobs/kinds.py`. **To add a dataset,** add a YAML file and an adapter. If it knows more than order
+lines, name the extra runs in its file.
 
 ## Data
 
-| | Online Retail II | CommerceFlow demo |
-| --- | --- | --- |
-| Origin | [UCI](https://archive.ics.uci.edu/dataset/502/online+retail+ii), a real shop | Invented by [CommerceFlow](https://github.com/beiged-kybou/commerceflow) |
-| Licence | CC BY 4.0 | Own work |
-| Lines read | 1,067,371 | A small export |
-| Used for | All findings | Showing that a second source fits |
+| | Online Retail II | Olist | CommerceFlow demo |
+| --- | --- | --- | --- |
+| Origin | [UCI](https://archive.ics.uci.edu/dataset/502/online+retail+ii), a real shop | [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), a real marketplace | Invented by [CommerceFlow](https://github.com/beiged-kybou/commerceflow) |
+| Licence | CC BY 4.0 | CC BY-NC-SA 4.0: name the source, no commercial use | Own work |
+| Lines read | 1,067,371 | 112,650 | A small export |
+| Only here | Returns, product names | Deliveries, reviews, marketing leads | |
+
+**Card payments in Bangladesh** come from
+[a table of Bangladesh Bank](https://www.bb.org.bd/econdata/fin_digitalfstat/tab4.pdf). The bank
+replaces the file every month. `python -m intel_lab context` reads it, checks every row against its
+total and keeps the older months.
+
+What was left out of Olist: 1,131 lines outside 5 January 2017 to 21 August 2018, because the file
+holds only scattered orders there, and 549 lines of cancelled or unavailable orders. Olist publishes
+no product names, so its 74 categories stand in for products.
 
 What was left out of Online Retail II:
 
@@ -70,6 +84,9 @@ Exact copies may include a few real repeats. The source has no line number to te
 | Net sales | Gross sales minus returns, on the day of the return |
 | Average order | Gross sales divided by orders |
 | Repeat rate | Share of known customers with more than one order |
+| Late | Arrived after the promised day, on the clock of the shop |
+| Typical days | Median: half of the parcels were faster |
+| Win rate | Share of marketing leads that agreed to sell |
 | Share missed (WAPE) | All forecast misses added up, divided by all actual sales |
 
 ## Models
@@ -88,6 +105,9 @@ has 2 groups (silhouette 0.43). *Do not use it for* decisions about single peopl
 
 **Scenarios.** The last eight weeks are drawn at random by weekday, 2,000 times. The result is
 multiplied by price, demand and stock. These numbers are assumptions, not estimates.
+
+**Late parcels.** A logistic regression in R (`r/late_delivery.R`) on five facts about each order.
+It shows what goes together with lateness. *Do not use it for* predicting single parcels.
 
 **Unusual days.** A day is compared with the same weekday in the eight weeks before. It is flagged
 when it differs at least five times more than usual.
@@ -131,8 +151,21 @@ After changing the API, run `uv run python -m intel_lab.contract` and `npm --pre
 For the demo data, export the order lines from CommerceFlow (`/api/v1/reports/order-lines.csv`) to
 `data/raw/commerceflow_order_lines.csv`, then refresh `commerceflow_demo`.
 
-For Power BI or another tool, connect it to PostgreSQL and use `reporting.daily_sales` and
-`reporting.order_lines`.
+**Olist** is refreshed on its own: `python -m intel_lab refresh olist`.
+
+**R** repeats the delivery figures. If R and Python disagree, the export stops.
+
+```
+docker compose run --rm r late_delivery.R olist
+uv run python -m intel_lab export
+```
+
+**MLflow** keeps every forecast for comparison. Start it with `docker compose up -d mlflow`, set
+`MLFLOW_TRACKING_URI` as described in `.env.example`, and open http://127.0.0.1:5002.
+
+**Power BI:** open `powerbi/intel_lab.pbip` in Power BI Desktop while the database is running, sign
+in to it with the user and password from `docker-compose.yml`, and refresh. The totals must match
+the dashboard. Other tools can read the same views in the schema `reporting`.
 
 ## Running it
 
@@ -147,6 +180,9 @@ For Power BI or another tool, connect it to PostgreSQL and use `reporting.daily_
 | --- | --- |
 | Pipeline, analyses, forecasts, API | Done |
 | Dashboard | Live |
+| Olist, deliveries, marketing, Bangladesh Bank | Done |
+| R check, MLflow | Done, optional |
+| Power BI | Written and checked by Microsoft's own parser and file schemas. Not yet opened in Power BI Desktop |
 | Docker, CI, monitoring | Done |
 | Publishing on every push | Waiting for GitHub to be connected in Vercel. Until then: `vercel deploy --prod` |
 
@@ -155,5 +191,6 @@ For Power BI or another tool, connect it to PostgreSQL and use `reporting.daily_
 - A full refresh takes about two and a half minutes, half of it for the import.
 - If a worker is stopped in the middle of a run, its dataset waits up to ten minutes.
 - The CommerceFlow demo covers 91 days. Forecasts need 112, so it has none.
-- Not built, though the plan mentions them: the Olist and Bangladesh Bank datasets, delivery and
-  marketing analysis, an R version, MLflow and a Power BI file.
+- Olist names no advertising costs, so the lab cannot say which channel pays off.
+- The bank's table covers cards only, not bKash, Nagad or cash on delivery.
+- Power BI has no pages for forecasts, scenarios and data quality. The dashboard shows those.
