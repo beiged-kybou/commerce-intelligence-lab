@@ -1,0 +1,28 @@
+/// The imported datasets. They use different currencies, so choose one at a time.
+table Dataset
+
+	column Key
+		dataType: string
+		isKey
+		isHidden
+		summarizeBy: none
+		sourceColumn: key
+
+	column Title
+		dataType: string
+		summarizeBy: none
+		sourceColumn: title
+
+	column Currency
+		dataType: string
+		summarizeBy: none
+		sourceColumn: currency
+
+	partition Dataset = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(Server, Database),
+			    Rows = Source{[Schema = "reporting", Item = "datasets"]}[Data]
+			in
+			    Rows

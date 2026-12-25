@@ -1,0 +1,98 @@
+/// One row per accepted order line. Customers are numbers without names.
+table 'Order lines'
+
+	/// Order numbers with at least one sold line.
+	measure Orders = CALCULATE ( DISTINCTCOUNT ( 'Order lines'[Order] ), 'Order lines'[Is return] = FALSE () )
+		formatString: #,0
+
+	/// Sold lines after discounts, without postage and fees.
+	measure 'Gross sales' = IF ( HASONEVALUE ( Dataset[Key] ), CALCULATE ( SUM ( 'Order lines'[Net amount] ), 'Order lines'[Is return] = FALSE () ) )
+		formatString: #,0
+
+	/// Gross sales minus returns, on the day of the return.
+	measure 'Net sales' = IF ( HASONEVALUE ( Dataset[Key] ), SUM ( 'Order lines'[Net amount] ) )
+		formatString: #,0
+
+	/// Gross sales divided by orders.
+	measure 'Average order' = DIVIDE ( [Gross sales], [Orders] )
+		formatString: #,0.00
+
+	/// Known customers with at least one order.
+	measure Customers = CALCULATE ( DISTINCTCOUNTNOBLANK ( 'Order lines'[Customer] ), 'Order lines'[Is return] = FALSE () )
+		formatString: #,0
+
+	/// Share of known customers with more than one order.
+	measure 'Repeat rate' =
+			VAR OrdersPerCustomer =
+			    ADDCOLUMNS (
+			        FILTER ( VALUES ( 'Order lines'[Customer] ), NOT ISBLANK ( 'Order lines'[Customer] ) ),
+			        "@Orders", [Orders]
+			    )
+			RETURN
+			    DIVIDE (
+			        COUNTROWS ( FILTER ( OrdersPerCustomer, [@Orders] > 1 ) ),
+			        [Customers]
+			    )
+		formatString: 0.0%
+
+	column 'Dataset key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: dataset_key
+
+	column Order
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: order_ref
+
+	column 'Order date'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: order_date
+
+	column Customer
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region
+
+	column Product
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product
+
+	column Quantity
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: quantity
+
+	column 'Net amount'
+		dataType: decimal
+		isHidden
+		summarizeBy: none
+		sourceColumn: net_amount
+
+	column 'Is return'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_return
+
+	partition 'Order lines' = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(Server, Database),
+			    Rows = Source{[Schema = "reporting", Item = "order_lines"]}[Data]
+			in
+			    Rows

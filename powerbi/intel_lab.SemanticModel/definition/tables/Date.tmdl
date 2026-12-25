@@ -1,0 +1,25 @@
+/// Every day that the lab knows.
+table Date
+	dataCategory: Time
+
+	column Day
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: day
+
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start
+
+	partition Date = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(Server, Database),
+			    Rows = Source{[Schema = "reporting", Item = "dates"]}[Data]
+			in
+			    Rows

@@ -1,0 +1,68 @@
+/// One row per delivered order, for datasets that record deliveries.
+table Deliveries
+
+	/// Delivered orders.
+	measure Parcels = COUNTROWS ( Deliveries )
+		formatString: #,0
+
+	/// Share of parcels that arrived after the promised day.
+	measure 'Late share' = DIVIDE ( CALCULATE ( [Parcels], Deliveries[Is late] = TRUE () ), [Parcels] )
+		formatString: 0.0%
+
+	/// Days from order to arrival. Half of the parcels were faster.
+	measure 'Typical days' = MEDIAN ( Deliveries[Delivery days] )
+		formatString: 0.0
+
+	/// Average review score from 1 to 5.
+	measure 'Average review' = AVERAGE ( Deliveries[Review score] )
+		formatString: 0.0
+
+	column 'Dataset key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: dataset_key
+
+	column Order
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: order_ref
+
+	column 'Order month'
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		summarizeBy: none
+		sourceColumn: month_start
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region
+
+	column 'Delivery days'
+		dataType: double
+		isHidden
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column 'Is late'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column 'Review score'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: review_score
+
+	partition Deliveries = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(Server, Database),
+			    Rows = Source{[Schema = "reporting", Item = "deliveries"]}[Data]
+			in
+			    Rows

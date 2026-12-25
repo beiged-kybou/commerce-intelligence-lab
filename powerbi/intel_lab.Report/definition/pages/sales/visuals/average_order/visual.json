@@ -1,0 +1,36 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "average_order",
+  "position": {
+    "x": 800,
+    "y": 20,
+    "z": 0,
+    "width": 212,
+    "height": 84
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Order lines"
+                    }
+                  },
+                  "Property": "Average order"
+                }
+              },
+              "queryRef": "Order lines.Average order",
+              "nativeQueryRef": "Average order"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Intelligence Lab",
+  "dataColors": [
+    "#007A5E",
+    "#6A4CE2",
+    "#A86500",
+    "#C22F30"
+  ],
+  "background": "#FBFCFC",
+  "foreground": "#17211F",
+  "tableAccent": "#1F6B5B"
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "intel_lab"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7e0239e6-c017-5a1a-81da-62a717e5fa60"
+  }
+}

@@ -1,0 +1,63 @@
+/// One row per business that was asked to sell on the marketplace.
+table Leads
+
+	/// All leads.
+	measure Contacted = COUNTROWS ( Leads )
+		formatString: #,0
+
+	/// Leads that agreed to sell.
+	measure Won = CALCULATE ( [Contacted], Leads[Is won] = TRUE () )
+		formatString: #,0
+
+	/// Won leads that sold something.
+	measure Active = CALCULATE ( [Won], Leads[Is active] = TRUE () )
+		formatString: #,0
+
+	/// Share of leads that agreed to sell.
+	measure 'Win rate' = DIVIDE ( [Won], [Contacted] )
+		formatString: 0.0%
+
+	column 'Dataset key'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: dataset_key
+
+	column Lead
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: lead_ref
+
+	column 'Contacted on'
+		dataType: dateTime
+		isHidden
+		formatString: d mmm yyyy
+		summarizeBy: none
+		sourceColumn: contacted_on
+
+	column Source
+		dataType: string
+		summarizeBy: none
+		sourceColumn: source
+
+	column 'Is won'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_won
+
+	column 'Is active'
+		dataType: boolean
+		isHidden
+		summarizeBy: none
+		sourceColumn: is_active
+
+	partition Leads = m
+		mode: import
+		source =
+			let
+			    Source = PostgreSQL.Database(Server, Database),
+			    Rows = Source{[Schema = "reporting", Item = "leads"]}[Data]
+			in
+			    Rows

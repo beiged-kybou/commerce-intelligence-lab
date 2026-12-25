@@ -1,0 +1,4 @@
+/// Address of the PostgreSQL server, as published by docker compose.
+expression Server = "127.0.0.1:5441" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression Database = "intel_lab" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]

@@ -1,0 +1,11 @@
+/// Reads the reporting views of the lab. Measures repeat the definitions in docs/current/README.md.
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+
+ref table Dataset
+ref table Date
+ref table 'Order lines'
+ref table Deliveries
+ref table Leads

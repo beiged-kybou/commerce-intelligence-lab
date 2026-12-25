@@ -1,0 +1,23 @@
+relationship fe058796-9214-5421-9e70-a6fb526fc883
+	fromColumn: 'Order lines'.'Order date'
+	toColumn: Date.Day
+
+relationship 7581cb0c-572c-5247-84d1-3af1844faa8a
+	fromColumn: 'Order lines'.'Dataset key'
+	toColumn: Dataset.Key
+
+relationship 5058783b-168c-5497-9543-b0f22f9ab371
+	fromColumn: Deliveries.'Order month'
+	toColumn: Date.Day
+
+relationship 51c917d2-13bc-5b97-8547-39d7ffd3481f
+	fromColumn: Deliveries.'Dataset key'
+	toColumn: Dataset.Key
+
+relationship 34329c91-1d4d-57be-b694-ecc80ff49940
+	fromColumn: Leads.'Contacted on'
+	toColumn: Date.Day
+
+relationship 1cb1beab-4f24-5b71-9457-3a698a24fdb5
+	fromColumn: Leads.'Dataset key'
+	toColumn: Dataset.Key
