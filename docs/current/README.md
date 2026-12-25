@@ -184,7 +184,7 @@ the dashboard. Other tools can read the same views in the schema `reporting`.
 | R check, MLflow | Done, optional |
 | Power BI | Written and checked by Microsoft's own parser and file schemas. Not yet opened in Power BI Desktop |
 | Docker, CI, monitoring | Done |
-| Publishing on every push | Waiting for GitHub to be connected in Vercel. Until then: `vercel deploy --prod` |
+| Publishing on every push to `main` | On |
 
 ## Known limits
 
