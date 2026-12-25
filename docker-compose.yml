@@ -83,7 +83,9 @@ services:
   mlflow:
     image: ghcr.io/mlflow/mlflow:v3.19.0
     profiles: [tracking]
-    command: mlflow server --host 0.0.0.0 --backend-store-uri sqlite:////data/mlflow.db
+    command: >
+      mlflow server --host 0.0.0.0 --backend-store-uri sqlite:////data/mlflow.db
+      --allowed-hosts mlflow:5000,127.0.0.1:5002,localhost:5002
     ports: ["127.0.0.1:5002:5000"]
     volumes: ["mlflow-data:/data"]
 
