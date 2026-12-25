@@ -7,6 +7,9 @@ import { useSnapshot } from "../lib/data";
 import { formatNumber, formatPercent, formatShort, moneyFormat } from "../lib/format";
 import type { Snapshot } from "../lib/types";
 
+/** Below this share of repeat buyers, a ranking of loyal groups says nothing. */
+const FEW_RETURN = 0.1;
+
 type Clusters = NonNullable<NonNullable<Snapshot["segments"]>["clusters"]>;
 
 /** What an algorithm finds without being told the rules. */
@@ -33,18 +36,29 @@ function ClusterCheck({ report, currency }: { report: Clusters; currency: string
 }
 
 export function CustomersPage() {
-  const { dataset, segments, cohorts } = useSnapshot();
+  const { dataset, sales, segments, cohorts } = useSnapshot();
   if (!segments) return <p className="empty">The customer analysis has not run yet.</p>;
   const top = segments.segments[0]!;
 
   return (
     <>
-      <h1 className="headline">
-        {formatPercent(top.customer_share)} of customers bring {formatPercent(top.sales_share)} of sales.
-      </h1>
-      <p className="lead">
-        That is the group called “{top.name}”. Groups come from how recently and how often people ordered.
-      </p>
+      {sales && sales.totals.repeat_rate < FEW_RETURN ? (
+        <>
+          <h1 className="headline">Only {formatPercent(sales.totals.repeat_rate)} of customers came back.</h1>
+          <p className="lead">
+            Almost everyone here ordered once, so the time since that order is what tells the groups apart.
+          </p>
+        </>
+      ) : (
+        <>
+          <h1 className="headline">
+            {formatPercent(top.customer_share)} of customers bring {formatPercent(top.sales_share)} of sales.
+          </h1>
+          <p className="lead">
+            That is the group called “{top.name}”. Groups come from how recently and how often people ordered.
+          </p>
+        </>
+      )}
       <Section title="Customer groups">
         <Table
           caption="Customer groups"

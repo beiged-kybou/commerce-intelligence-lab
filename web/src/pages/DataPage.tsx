@@ -37,8 +37,9 @@ export function DataPage() {
         {formatPercent(quality.accepted_lines / quality.source_lines)} of {formatNumber(quality.source_lines)} lines count.
       </h1>
       <p className="lead">
-        {formatPercent(quality.lines_without_customer)} of them name no customer. They carry{" "}
-        {formatPercent(quality.sales_without_customer)} of net sales, which customer figures cannot include.
+        {quality.lines_without_customer === 0
+          ? "Every one of them names its customer."
+          : `${formatPercent(quality.lines_without_customer)} of them name no customer. They carry ${formatPercent(quality.sales_without_customer)} of net sales, which customer figures cannot include.`}
       </p>
       {quality.exclusions.length > 0 && (
         <Section title="Left out" intro="Every line has one reason. Nothing is dropped silently.">

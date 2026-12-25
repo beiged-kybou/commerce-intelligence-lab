@@ -29,7 +29,7 @@ function LateFactors({ factors }: { factors: NonNullable<Snapshot["late_factors"
         rows={factors}
         columns={[
           { header: "When this is true", cell: (row) => FACTORS[row.name] ?? row.name },
-          { header: "Odds", cell: (row) => `${formatShort(row.odds_ratio)} times`, numeric: true },
+          { header: "Times higher odds", cell: (row) => formatShort(row.odds_ratio), numeric: true },
           { header: "Likely range", cell: (row) => `${formatShort(row.low)} to ${formatShort(row.high)}`, numeric: true, minor: true },
         ]}
       />
