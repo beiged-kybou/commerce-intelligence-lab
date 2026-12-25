@@ -48,11 +48,20 @@ JOIN datasets d ON d.key = f.dataset_key
 """
 
 
+# Earlier sales reports keep working under the new name.
+RENAME_IN_REPORTS = """
+UPDATE runs
+SET result = (result - '{old}') || jsonb_build_object('{new}', result -> '{old}')
+WHERE kind = 'sales' AND result ? '{old}'
+"""
+
+
 def upgrade() -> None:
     """Apply this change. The view of order lines is renamed along with its column."""
     for table in TABLES_WITH_REGION:
         op.alter_column(table, "country", new_column_name="region")
     op.execute("ALTER VIEW reporting.order_lines RENAME COLUMN country TO region")
+    op.execute(RENAME_IN_REPORTS.format(old="countries", new="regions"))
     op.create_table(
         "fact_deliveries",
         sa.Column("dataset_key", sa.String(), nullable=False),
@@ -89,5 +98,6 @@ def downgrade() -> None:
     op.drop_table("fact_leads")
     op.drop_table("fact_deliveries")
     op.execute("ALTER VIEW reporting.order_lines RENAME COLUMN region TO country")
+    op.execute(RENAME_IN_REPORTS.format(old="regions", new="countries"))
     for table in TABLES_WITH_REGION:
         op.alter_column(table, "region", new_column_name="country")
