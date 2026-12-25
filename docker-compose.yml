@@ -23,6 +23,7 @@ services:
       POSTGRES_DB: intel_lab
     ports: ["127.0.0.1:5441:5432"]
     volumes: ["postgres-data:/var/lib/postgresql"]
+    restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U app -d intel_lab"]
       interval: 3s
